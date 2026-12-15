@@ -998,16 +998,22 @@
 
     function putarSapaanSambutan() {
       sapaanAwalSudahDiputar = true;
+      if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
+        sfxPembukaSudahBunyi = true;
+      }
+
       const inputEl = document.getElementById('inputNamaSiswa');
       const hasil = validasiNamaAnak(inputEl ? inputEl.value : '');
 
-      if (hasil.status === 'valid') {
-        bicara('Halo ' + hasil.nama + '! Selamat datang kembali di Sahabat Pintar Membaca. Ayo pilih kegiatan di bawah ini!');
-      } else if (hasil.status === 'tidak_valid') {
-        bicara('Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!');
-      } else {
-        bicara('Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!');
-      }
+      setTimeout(() => {
+        if (hasil.status === 'valid') {
+          bicara('Halo ' + hasil.nama + '! Selamat datang kembali di Sahabat Pintar Membaca. Ayo pilih kegiatan di bawah ini!');
+        } else if (hasil.status === 'tidak_valid') {
+          bicara('Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!');
+        } else {
+          bicara('Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!');
+        }
+      }, 320);
     }
 
     (function init() {
@@ -1021,16 +1027,22 @@
       }
       perbaruiTeksSapaan();
 
-      // Coba putar sapaan hangat segera setelah halaman terbuka/refresh
+      // Coba putar SFX pembuka & sapaan hangat segera setelah halaman terbuka/refresh
       setTimeout(() => {
+        if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
+          sfxPembukaSudahBunyi = true;
+        }
         if (!sapaanAwalSudahDiputar && document.getElementById('screen-home').classList.contains('active')) {
           putarSapaanSambutan();
         }
-      }, 450);
+      }, 350);
 
-      // Pengaman jika browser HP menahan suara otomatis sebelum sentuhan pertama di layar kosong
+      // Pengaman jika browser HP menahan audio otomatis sebelum sentuhan pertama di layar
       const picuSentuhanPertama = (e) => {
         document.removeEventListener('pointerdown', picuSentuhanPertama);
+        if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
+          sfxPembukaSudahBunyi = true;
+        }
         if (e.target && e.target.closest('button')) return;
         if (document.getElementById('screen-home').classList.contains('active')) {
           putarSapaanSambutan();
@@ -1272,6 +1284,68 @@
     function toggleAudio() {
       audioAktif = !audioAktif;
       document.getElementById('btnAudio').innerText = audioAktif ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    }
+
+    let audioCtxSfx = null;
+    let sfxPembukaSudahBunyi = false;
+
+    function mainkanSfx(jenis) {
+      if (!audioAktif) return false;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+
+      try {
+        if (!audioCtxSfx) {
+          audioCtxSfx = new AudioCtx();
+        }
+        if (audioCtxSfx.state === 'suspended') {
+          audioCtxSfx.resume().catch(() => {});
+        }
+        // Jika browser HP masih mengunci audio sebelum sentuhan pertama
+        if (audioCtxSfx.state !== 'running') {
+          return false;
+        }
+
+        const now = audioCtxSfx.currentTime;
+        const resepNada = {
+          buka: [
+            { f: 523.25, t: 0.00, d: 0.16, tipe: 'triangle', vol: 0.16 }, // C5
+            { f: 659.25, t: 0.11, d: 0.16, tipe: 'triangle', vol: 0.16 }, // E5
+            { f: 783.99, t: 0.22, d: 0.18, tipe: 'triangle', vol: 0.17 }, // G5
+            { f: 1046.50, t: 0.34, d: 0.32, tipe: 'sine', vol: 0.18 }     // C6
+          ],
+          benar: [
+            { f: 587.33, t: 0.00, d: 0.13, tipe: 'triangle', vol: 0.18 }, // D5
+            { f: 783.99, t: 0.10, d: 0.15, tipe: 'triangle', vol: 0.19 }, // G5
+            { f: 1046.50, t: 0.21, d: 0.34, tipe: 'sine', vol: 0.20 }     // C6
+          ],
+          salah: [
+            { f: 329.63, t: 0.00, d: 0.18, tipe: 'triangle', vol: 0.15 }, // E4 (lembut)
+            { f: 261.63, t: 0.16, d: 0.28, tipe: 'triangle', vol: 0.16 }  // C4 (lembut)
+          ]
+        };
+
+        const daftarNada = resepNada[jenis] || resepNada.benar;
+        daftarNada.forEach(nada => {
+          const osc = audioCtxSfx.createOscillator();
+          const gain = audioCtxSfx.createGain();
+          osc.type = nada.tipe;
+          osc.frequency.setValueAtTime(nada.f, now + nada.t);
+
+          gain.gain.setValueAtTime(0.0001, now + nada.t);
+          gain.gain.exponentialRampToValueAtTime(nada.vol, now + nada.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + nada.t + nada.d);
+
+          osc.connect(gain);
+          gain.connect(audioCtxSfx.destination);
+
+          osc.start(now + nada.t);
+          osc.stop(now + nada.t + nada.d + 0.02);
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function hentikanRekamanAktif() {
@@ -1731,6 +1805,7 @@
       // 1. Cek jika coretan keluar bayangan atau memiliki garis tambahan (misal F ditambah garis bawah jadi E)
       if (!status.dalamJalur) {
         batalkanTimerTracing();
+        mainkanSfx('salah');
         fb.style.color = '#D84315';
         const bimbingan = buatBimbinganPersonal(
           status.garisBerlebih ? 'berlebih' : 'keluarJalur',
@@ -1757,6 +1832,7 @@
 
       // 3. Lolos: Jalur presisi dan seluruh bagian huruf lengkap tertulis
       batalkanTimerTracing();
+      mainkanSfx('benar');
       const pujian = buatPujianPersonal('menulis', charTarget);
       fb.style.color = '#2E7D32';
       fb.innerText = pujian.teks;
@@ -2051,6 +2127,7 @@
       const benar = jawabanUser.every((val, i) => val === soal.suku[i]);
 
       if (benar) {
+        mainkanSfx('benar');
         const pujian = buatPujianPersonal('susun', soal.kata);
         fb.style.color = '#2E7D32';
         fb.innerText = pujian.teks;
@@ -2063,6 +2140,7 @@
         btnMic.classList.add('siap-tekan');
         catatKeServer('Bermain Susun Kata', soal.kata, 'Berhasil Susun');
       } else {
+        mainkanSfx('salah');
         fb.style.color = '#D84315';
         fb.innerText = 'Belum tepat, sentuh kotak untuk mengulang ya';
         bicara('Coba lagi ya');
@@ -2119,6 +2197,7 @@
           if (t === targetKata || t.includes(targetKata)) { cocok = true; break; }
         }
         if (cocok) {
+          mainkanSfx('benar');
           btnMic.style.background = '';
           btnMic.classList.remove('siap-tekan', 'sedang-rekam');
           btnMic.innerText = '🎤';
@@ -2128,6 +2207,7 @@
           catatKeServer('Ucapkan Kata (Voice)', targetKata, 'Benar (' + ucapan + ')');
           lanjutOtomatisSetelahUcap(pujian, idxGame);
         } else {
+          mainkanSfx('salah');
           hasilEl.style.color = '#D84315';
           hasilEl.innerText = '🌱 Terdengar "' + ucapan + '". Coba lagi yuk!';
           bicara('Coba lagi yuk');
@@ -2159,6 +2239,7 @@
     }
 
     function konfirmasiUcapMandiri() {
+      mainkanSfx('benar');
       const targetKata = soalGame[idxGame].kata;
       const hasilEl = document.getElementById('voiceHasilGame');
       const pujian = buatPujianPersonal('ucap', targetKata);
