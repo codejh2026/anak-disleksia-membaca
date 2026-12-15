@@ -442,9 +442,14 @@
     <div class="feedback-text" id="feedbackTracing"></div>
 
     <div class="row-btn">
-      <button class="btn-icon" onclick="bicara('Huruf ' + hurufAktif.toLowerCase())">🔊 Dengarkan</button>
-      <button class="btn-icon" onclick="hapusKanvas()">🧹 Hapus</button>
-      <button class="btn-icon" style="background:#D8F3DC;" onclick="periksaTulisan()">✅ Periksa</button>
+      <button class="btn-icon" onclick="bicara('Huruf ' + hurufAktif.toLowerCase())">🔊 Dengar</button>
+      <button class="btn-icon" style="background:#D8F3DC; border-color:#52B788;" onclick="periksaTulisan()">✅ Periksa</button>
+    </div>
+
+    <div class="row-btn" style="margin-top: 12px;">
+      <button class="btn-icon" onclick="navigasiTracing(-1)">⬅ Kembali</button>
+      <button class="btn-icon" style="background:#FFF3CD; border-color:#F4A261;" onclick="cobaLagiTracing()">🔄 Coba Lagi</button>
+      <button class="btn-icon" style="background:#E3F2FD; border-color:#90CAF9;" onclick="navigasiTracing(1)">Lanjut ➡</button>
     </div>
   </div>
 
@@ -466,8 +471,8 @@
       </button>
     </div>
     <div class="row-btn">
-      <button class="btn-icon" onclick="gantiKataEja(-1)">⬅ Sebelumnya</button>
-      <button class="btn-icon" onclick="gantiKataEja(1)">Berikutnya ➡</button>
+      <button class="btn-icon" onclick="gantiKataEja(-1)">⬅ Kembali</button>
+      <button class="btn-icon" style="background:#D8F3DC; border-color:#52B788;" onclick="gantiKataEja(1)">Lanjut ➡</button>
     </div>
   </div>
 
@@ -514,9 +519,11 @@
       </div>
     </div>
 
-    <button class="btn-icon" id="btnNextGame" style="display:none; background:#D8F3DC;" onclick="soalBerikutnya()">
-      Lanjut Kata Berikutnya ➡
-    </button>
+    <div class="row-btn" style="margin-top: 10px;">
+      <button class="btn-icon" id="btnPrevGame" onclick="soalSebelumnya()">⬅ Kembali</button>
+      <button class="btn-icon" id="btnRetryGame" style="background:#FFF3CD; border-color:#F4A261;" onclick="cobaLagiGame()">🔄 Coba Lagi</button>
+      <button class="btn-icon" id="btnNextGame" style="background:#D8F3DC; border-color:#52B788;" onclick="soalBerikutnya()">Lanjut ➡</button>
+    </div>
   </div>
 
   <!-- Wadah suntikan JSON aman dari Google Apps Script (otomatis diabaikan saat dibuka di GitHub Pages) -->
@@ -965,13 +972,45 @@
       batalkanTimerTracing();
       fb.style.color = '#2E7D32';
       fb.innerText = '🌟 Luar Biasa! Tulisan huruf ' + charTarget + ' rapi sekali!';
-      bicara('Luar biasa! Tulisanmu rapi sekali!');
+      bicara('Luar biasa! Tulisanmu rapi sekali! Tekan coba lagi untuk mengulang, atau tekan lanjut.');
       catatKeServer('Belajar Huruf', labelJenis + charTarget, 'Berhasil Rapi');
+    }
 
-      if (bentukHurufAktif === 'besar') {
-        setTimeout(() => {
+    function cobaLagiTracing() {
+      hapusKanvas();
+      const charTarget = karakterTargetSaatIni();
+      const fb = document.getElementById('feedbackTracing');
+      fb.style.color = '#455A64';
+      fb.innerText = '🔄 Yuk tulis lagi huruf ' + charTarget + ' pelan-pelan ya!';
+      bicara('Ayo coba lagi ya');
+    }
+
+    function navigasiTracing(arah) {
+      const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const idx = abjad.indexOf(hurufAktif);
+
+      if (arah === 1) {
+        if (bentukHurufAktif === 'besar') {
           ubahBentukHuruf('kecil');
-        }, 1600);
+        } else {
+          const nextIdx = (idx + 1) % abjad.length;
+          hurufAktif = abjad[nextIdx];
+          bentukHurufAktif = 'besar';
+          bukaTracing(hurufAktif);
+          bicara('Lanjut huruf ' + hurufAktif.toLowerCase());
+        }
+      } else {
+        if (bentukHurufAktif === 'kecil') {
+          ubahBentukHuruf('besar');
+        } else if (idx > 0) {
+          hurufAktif = abjad[idx - 1];
+          bentukHurufAktif = 'kecil';
+          bukaTracing(hurufAktif);
+          bicara('Kembali ke huruf ' + hurufAktif.toLowerCase());
+        } else {
+          keHalaman('screen-alfabet');
+          bicara('Kembali pilih huruf');
+        }
       }
     }
 
@@ -1059,7 +1098,6 @@
       document.getElementById('gameKategori').innerText = soal.kategori;
       document.getElementById('gameEmoji').innerText = soal.emoji;
       document.getElementById('feedbackGame').innerText = '';
-      document.getElementById('btnNextGame').style.display = 'none';
       document.getElementById('voiceBoxGame').style.display = 'none';
       document.getElementById('voiceHasilGame').innerText = '';
       document.getElementById('fallbackMandiriBox').style.display = 'none';
@@ -1133,10 +1171,9 @@
       if (benar) {
         fb.style.color = '#2E7D32';
         fb.innerText = '🌟 Luar Biasa! Ini kata: ' + soal.kata;
-        bicara('Luar biasa! Ini kata ' + soal.kata + '. Sekarang tekan tombol mikrofon dan ucapkan ' + soal.kata);
+        bicara('Luar biasa! Ini kata ' + soal.kata + '. Sekarang tekan mikrofon untuk mengucapkan, atau tekan coba lagi.');
 
         document.getElementById('voiceBoxGame').style.display = 'block';
-        document.getElementById('btnNextGame').style.display = 'inline-block';
         catatKeServer('Bermain Susun Kata', soal.kata, 'Berhasil Susun');
       } else {
         fb.style.color = '#D84315';
@@ -1235,9 +1272,21 @@
       catatKeServer('Ucapkan Kata (Mandiri)', targetKata, 'Selesai Diucapkan');
     }
 
+    function cobaLagiGame() {
+      muatSoalGame();
+      bicara('Ayo coba lagi kata ' + soalGame[idxGame].kata);
+    }
+
+    function soalSebelumnya() {
+      idxGame = (idxGame - 1 + soalGame.length) % soalGame.length;
+      muatSoalGame();
+      bicara('Kembali');
+    }
+
     function soalBerikutnya() {
       idxGame = (idxGame + 1) % soalGame.length;
       muatSoalGame();
+      bicara('Lanjut');
     }
   </script>
 </body>
