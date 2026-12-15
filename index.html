@@ -284,19 +284,19 @@
     }
 
     .emoji-besar {
-      font-size: 74px;
+      font-size: 120px;
       line-height: 1;
-      height: 92px;
+      height: 144px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 8px;
+      margin: 4px auto 12px;
     }
 
     .emoji-besar svg,
     .emoji-besar img {
-      width: 88px;
-      height: 88px;
+      width: 136px;
+      height: 136px;
       object-fit: contain;
       display: block;
     }
@@ -725,7 +725,6 @@
     </div>
 
     <div class="kartu-kata">
-      <div class="badge-kategori" id="ejaKategori">Rumah</div>
       <div class="emoji-besar" id="ejaEmoji">🪑</div>
       <div class="suku-kata-wrap" id="ejaSukuWrap"></div>
       <button class="btn-simbol simbol-dengar" style="width: 170px; margin: 10px auto 0;" onclick="bacaKataUtuh()">
@@ -755,7 +754,6 @@
     </div>
 
     <div class="kartu-kata">
-      <div class="badge-kategori" id="gameKategori">Rumah</div>
       <div class="emoji-besar" id="gameEmoji">🪑</div>
       <button class="btn-icon" onclick="bicara(soalGame[idxGame].kata)">🔊 Dengar Petunjuk</button>
       <div class="slot-jawaban" id="slotJawabanWrap"></div>
@@ -898,15 +896,25 @@
         soalBerikutnya();
       };
 
-      // Pengaman utama: tetap lanjut dalam 2,6 detik meski event onend TTS Android tertahan pasca-mikrofon
-      timerAutoLanjutGame = setTimeout(eksekusiPindah, 2600);
+      // Hitung estimasi durasi baca TTS (rate 0.85) agar kalimat pujian panjang tidak pernah terpotong
+      const estimasiDurasiMs = Math.max(4800, (pujian.suara || '').length * 105 + 1600);
 
-      // Jika suara pujian selesai lebih cepat/normal, lanjut 900 ms setelah suara selesai
-      bicara(pujian.suara, () => {
+      // Pengaman utama jika event onend TTS Android tertahan setelah mikrofon ditutup
+      timerAutoLanjutGame = setTimeout(eksekusiPindah, estimasiDurasiMs);
+
+      // Beri jeda 250 ms agar perangkat audio HP beralih bersih dari mikrofon ke speaker
+      setTimeout(() => {
         if (sudahPindah) return;
-        batalkanTimerGame();
-        timerAutoLanjutGame = setTimeout(eksekusiPindah, 900);
-      });
+        const masihDiGame = document.getElementById('screen-game').classList.contains('active');
+        if (!masihDiGame || idxGame !== indeksSoalSaatIni) return;
+
+        bicara(pujian.suara, () => {
+          if (sudahPindah) return;
+          batalkanTimerGame();
+          // Jeda tenang 1,1 detik setelah kalimat pujian selesai baru pindah ke gambar berikutnya
+          timerAutoLanjutGame = setTimeout(eksekusiPindah, 1100);
+        });
+      }, 250);
     }
 
     let sapaanAwalSudahDiputar = false;
@@ -1866,7 +1874,6 @@
 
     function tampilkanKataEja() {
       const item = daftarKataEja[idxEja];
-      document.getElementById('ejaKategori').innerText = item.kategori;
       renderVisualBenda(document.getElementById('ejaEmoji'), item);
 
       const wrap = document.getElementById('ejaSukuWrap');
@@ -1929,7 +1936,6 @@
       const jumlahSuku = soal.suku.length;
       jawabanUser = new Array(jumlahSuku).fill('');
 
-      document.getElementById('gameKategori').innerText = soal.kategori;
       renderVisualBenda(document.getElementById('gameEmoji'), soal);
       document.getElementById('feedbackGame').innerText = '';
       document.getElementById('voiceBoxGame').style.display = 'none';
