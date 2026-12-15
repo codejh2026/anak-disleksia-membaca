@@ -808,12 +808,19 @@
     let alfabetSudahDirender = false;
     let directRec = null;
     let timerAutoLanjutGame = null;
+    let timerCekSusun = null;
+    let sedangMenungguCekGame = false;
 
     function batalkanTimerGame() {
       if (timerAutoLanjutGame) {
         clearTimeout(timerAutoLanjutGame);
         timerAutoLanjutGame = null;
       }
+      if (timerCekSusun) {
+        clearTimeout(timerCekSusun);
+        timerCekSusun = null;
+      }
+      sedangMenungguCekGame = false;
     }
 
     function lanjutOtomatisSetelahUcap(pujian, indeksSoalSaatIni) {
@@ -1899,19 +1906,49 @@
       });
     }
 
-    function pilihSukuKata(teks) {
-      bicara(teks);
-      const idxKosong = jawabanUser.indexOf('');
-      if (idxKosong === -1) return;
+    function pilihSukuKata(idxPilihan, btnEl) {
+      if (sedangMenungguCekGame) return;
+      const soal = soalGame[idxGame];
+      if (jawabanUserGame.length >= soal.suku.length) return;
 
-      jawabanUser[idxKosong] = teks;
-      const slotEl = document.getElementById('slot-' + idxKosong);
-      slotEl.innerText = teks;
-      slotEl.classList.add('terisi');
+      const sukuTerpilih = pilihanAcakGame[idxPilihan];
+      jawabanUserGame.push({ idx: idxPilihan, teks: sukuTerpilih });
+      btnEl.style.visibility = 'hidden';
+      renderSlotJawabanGame();
 
-      if (!jawabanUser.includes('')) {
-        cekJawabanGame();
+      // Jika belum semua kotak terisi, cukup ucapkan suku kata yang baru diklik
+      if (jawabanUserGame.length < soal.suku.length) {
+        bicara(sukuTerpilih);
+        return;
       }
+
+      // Jika kotak terakhir sudah terisi: biarkan suara suku kata terakhir selesai dulu
+      sedangMenungguCekGame = true;
+      const indeksSoalSaatIni = idxGame;
+      let sudahDicek = false;
+
+      const jalankanPenilaian = () => {
+        if (sudahDicek) return;
+        const masihDiGame = document.getElementById('screen-game').classList.contains('active');
+        if (!masihDiGame || idxGame !== indeksSoalSaatIni) return;
+        sudahDicek = true;
+        sedangMenungguCekGame = false;
+        if (timerCekSusun) {
+          clearTimeout(timerCekSusun);
+          timerCekSusun = null;
+        }
+        cekJawabanGame();
+      };
+
+      // Pengaman batas waktu maksimal 1,6 detik jika event selesai suara Android tertahan
+      timerCekSusun = setTimeout(jalankanPenilaian, 1600);
+
+      // Ucapkan suku kata terakhir sampai selesai, lalu beri jeda tenang 700 ms sebelum pujian & mikrofon
+      bicara(sukuTerpilih, () => {
+        if (sudahDicek) return;
+        if (timerCekSusun) clearTimeout(timerCekSusun);
+        timerCekSusun = setTimeout(jalankanPenilaian, 700);
+      });
     }
 
     function resetSlot(idx) {
