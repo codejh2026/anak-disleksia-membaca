@@ -816,6 +816,30 @@
       }
     }
 
+    function lanjutOtomatisSetelahUcap(pujian, indeksSoalSaatIni) {
+      batalkanTimerGame();
+      let sudahPindah = false;
+
+      const eksekusiPindah = () => {
+        if (sudahPindah) return;
+        const masihDiGame = document.getElementById('screen-game').classList.contains('active');
+        if (!masihDiGame || idxGame !== indeksSoalSaatIni) return;
+        sudahPindah = true;
+        batalkanTimerGame();
+        soalBerikutnya();
+      };
+
+      // Pengaman utama: tetap lanjut dalam 2,6 detik meski event onend TTS Android tertahan pasca-mikrofon
+      timerAutoLanjutGame = setTimeout(eksekusiPindah, 2600);
+
+      // Jika suara pujian selesai lebih cepat/normal, lanjut 900 ms setelah suara selesai
+      bicara(pujian.suara, () => {
+        if (sudahPindah) return;
+        batalkanTimerGame();
+        timerAutoLanjutGame = setTimeout(eksekusiPindah, 900);
+      });
+    }
+
     let sapaanAwalSudahDiputar = false;
 
     function validasiNamaAnak(teksMentah) {
@@ -1966,20 +1990,9 @@
         if (cocok) {
           const pujian = buatPujianPersonal('ucap', targetKata);
           hasilEl.style.color = '#2E7D32';
-          hasilEl.innerText = pujian.teks;
+          hasilEl.innerText = pujian.teks + ' ➡️ Lanjut...';
           catatKeServer('Ucapkan Kata (Voice)', targetKata, 'Benar (' + ucapan + ')');
-
-          const indeksSoalSaatIni = idxGame;
-          bicara(pujian.suara, () => {
-            const masihDiGame = document.getElementById('screen-game').classList.contains('active');
-            if (!masihDiGame || idxGame !== indeksSoalSaatIni) return;
-
-            batalkanTimerGame();
-            timerAutoLanjutGame = setTimeout(() => {
-              timerAutoLanjutGame = null;
-              soalBerikutnya();
-            }, 1200);
-          });
+          lanjutOtomatisSetelahUcap(pujian, idxGame);
         } else {
           hasilEl.style.color = '#D84315';
           hasilEl.innerText = '🌱 Terdengar "' + ucapan + '". Coba lagi yuk!';
@@ -2016,21 +2029,10 @@
       const hasilEl = document.getElementById('voiceHasilGame');
       const pujian = buatPujianPersonal('ucap', targetKata);
       hasilEl.style.color = '#2E7D32';
-      hasilEl.innerText = pujian.teks;
+      hasilEl.innerText = pujian.teks + ' ➡️ Lanjut...';
       document.getElementById('fallbackMandiriBox').style.display = 'none';
       catatKeServer('Ucapkan Kata (Mandiri)', targetKata, 'Selesai Diucapkan');
-
-      const indeksSoalSaatIni = idxGame;
-      bicara(pujian.suara, () => {
-        const masihDiGame = document.getElementById('screen-game').classList.contains('active');
-        if (!masihDiGame || idxGame !== indeksSoalSaatIni) return;
-
-        batalkanTimerGame();
-        timerAutoLanjutGame = setTimeout(() => {
-          timerAutoLanjutGame = null;
-          soalBerikutnya();
-        }, 1200);
-      });
+      lanjutOtomatisSetelahUcap(pujian, idxGame);
     }
 
     function cobaLagiGame() {
