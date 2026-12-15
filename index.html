@@ -1050,6 +1050,28 @@
       };
       document.addEventListener('pointerdown', picuSentuhanPertama, { once: true });
 
+      // Efek suara sentuhan instan (0 ms) yang dibedakan berdasarkan fungsi & arah tombol
+      document.addEventListener('pointerdown', (e) => {
+        if (!audioAktif) return;
+        const target = e.target.closest('button, .huruf-item, .suku-box, .slot, .sapaan-box');
+        if (!target) return;
+
+        // Lewati tombol yang langsung memicu penilaian benar/salah agar suaranya tidak tumpang tindih
+        if (target.classList.contains('simbol-periksa') || target.id === 'btnAudio') return;
+
+        if (target.matches('.btn-pilihan, .slot, .suku-box, .huruf-item, .pil-huruf-cepat')) {
+          mainkanSfx('pilih');
+        } else if (target.matches('.simbol-lanjut, .btn-besar')) {
+          mainkanSfx('maju');
+        } else if (target.matches('.simbol-kembali') || target.id === 'btnBack') {
+          mainkanSfx('mundur');
+        } else if (target.matches('.simbol-ulang')) {
+          mainkanSfx('ulangi');
+        } else {
+          mainkanSfx('klik');
+        }
+      });
+
       const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
       if (!sedangDiGas && GAS_API_URL.startsWith('https://')) {
         fetch(GAS_API_URL + '?api=1')
@@ -1322,6 +1344,29 @@
           salah: [
             { f: 329.63, t: 0.00, d: 0.18, tipe: 'triangle', vol: 0.15 }, // E4 (lembut)
             { f: 261.63, t: 0.16, d: 0.28, tipe: 'triangle', vol: 0.16 }  // C4 (lembut)
+          ],
+          klik: [
+            { f: 620.00, t: 0.00, d: 0.045, tipe: 'sine', vol: 0.12 },    // Pop lembut
+            { f: 840.00, t: 0.025, d: 0.055, tipe: 'sine', vol: 0.10 }
+          ],
+          pilih: [
+            { f: 783.99, t: 0.00, d: 0.06, tipe: 'triangle', vol: 0.15 }, // G5 (xilofon)
+            { f: 1174.66, t: 0.04, d: 0.09, tipe: 'sine', vol: 0.14 }    // D6
+          ],
+          maju: [
+            { f: 659.25, t: 0.00, d: 0.065, tipe: 'triangle', vol: 0.15 }, // E5
+            { f: 783.99, t: 0.05, d: 0.070, tipe: 'triangle', vol: 0.16 }, // G5
+            { f: 1046.50, t: 0.10, d: 0.11, tipe: 'sine', vol: 0.17 }     // C6 (naik cerah)
+          ],
+          mundur: [
+            { f: 783.99, t: 0.00, d: 0.070, tipe: 'triangle', vol: 0.14 }, // G5
+            { f: 659.25, t: 0.055, d: 0.075, tipe: 'triangle', vol: 0.14 },// E5
+            { f: 523.25, t: 0.11, d: 0.12, tipe: 'sine', vol: 0.15 }      // C5 (turun lembut)
+          ],
+          ulangi: [
+            { f: 880.00, t: 0.00, d: 0.065, tipe: 'triangle', vol: 0.14 }, // A5
+            { f: 698.46, t: 0.055, d: 0.070, tipe: 'triangle', vol: 0.14 },// F5
+            { f: 880.00, t: 0.11, d: 0.10, tipe: 'sine', vol: 0.15 }      // A5 (memutar)
           ]
         };
 
