@@ -548,6 +548,70 @@
       border-color: #2B6CB0;
       transform: scale(1.06);
     }
+
+    #btnMicGame.btn-mic-ikon {
+      width: 96px;
+      height: 96px;
+      padding: 0;
+      border-radius: 50%;
+      border: 4px solid #2B6CB0;
+      background: var(--biru-lembut);
+      color: white;
+      font-size: 46px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px auto;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #2B6CB0;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    #btnMicGame.btn-mic-ikon:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes denyutMicSiap {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #2B6CB0, 0 0 0 0 rgba(74, 144, 226, 0.55);
+      }
+      50% {
+        transform: scale(1.09);
+        box-shadow: 0 6px 0 #2B6CB0, 0 0 0 16px rgba(74, 144, 226, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #2B6CB0, 0 0 0 0 rgba(74, 144, 226, 0);
+      }
+    }
+
+    @keyframes denyutMicRekam {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #B91C1C, 0 0 0 0 rgba(231, 111, 81, 0.65);
+      }
+      50% {
+        transform: scale(1.1);
+        box-shadow: 0 6px 0 #B91C1C, 0 0 0 18px rgba(231, 111, 81, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #B91C1C, 0 0 0 0 rgba(231, 111, 81, 0);
+      }
+    }
+
+    #btnMicGame.btn-mic-ikon.siap-tekan {
+      animation: denyutMicSiap 1.35s infinite ease-in-out;
+    }
+
+    #btnMicGame.btn-mic-ikon.sedang-rekam {
+      background: #E76F51;
+      border-color: #B91C1C;
+      box-shadow: 0 6px 0 #B91C1C;
+      animation: denyutMicRekam 0.95s infinite ease-in-out;
+    }
   </style>
 </head>
 <body>
@@ -703,9 +767,7 @@
         <div style="font-size: 15px; color: #3A506B; margin-bottom: 10px;">
           Sekarang coba ucapkan kata tersebut:
         </div>
-        <button class="btn-mic" id="btnMicGame" onclick="mulaiRekamLangsung()">
-          🎤 Tekan &amp; Ucapkan: "<span id="targetKataMic">meja</span>"
-        </button>
+        <button type="button" class="btn-mic btn-mic-ikon" id="btnMicGame" aria-label="Ucapkan kata" onclick="mulaiRekamLangsung()">🎤</button>
         <div class="voice-hasil" id="voiceHasilGame"></div>
 
         <div class="fallback-mandiri" id="fallbackMandiriBox">
@@ -1208,6 +1270,11 @@
       if (directRec) {
         try { directRec.abort(); } catch (e) {}
         directRec = null;
+      }
+      const btnMic = document.getElementById('btnMicGame');
+      if (btnMic) {
+        btnMic.classList.remove('sedang-rekam');
+        btnMic.innerText = '🎤';
       }
     }
 
@@ -1871,7 +1938,8 @@
 
       const btnMic = document.getElementById('btnMicGame');
       btnMic.style.background = '';
-      btnMic.innerHTML = '🎤 Tekan &amp; Ucapkan: "<span id="targetKataMic">' + soal.kata + '</span>"';
+      btnMic.classList.remove('siap-tekan', 'sedang-rekam');
+      btnMic.innerText = '🎤';
 
       const slotWrap = document.getElementById('slotJawabanWrap');
       slotWrap.innerHTML = '';
@@ -1906,25 +1974,26 @@
       });
     }
 
-    function pilihSukuKata(idxPilihan, btnEl) {
+    function pilihSukuKata(teks) {
       if (sedangMenungguCekGame) return;
-      const soal = soalGame[idxGame];
-      if (jawabanUserGame.length >= soal.suku.length) return;
+      const kosongIdx = jawabanUser.indexOf('');
+      if (kosongIdx === -1) return;
 
-      const sukuTerpilih = pilihanAcakGame[idxPilihan];
-      jawabanUserGame.push({ idx: idxPilihan, teks: sukuTerpilih });
-      btnEl.style.visibility = 'hidden';
-      renderSlotJawabanGame();
+      jawabanUser[kosongIdx] = teks;
+      const slotEl = document.getElementById('slot-' + kosongIdx);
+      slotEl.innerText = teks;
+      slotEl.classList.add('terisi');
 
       // Jika belum semua kotak terisi, cukup ucapkan suku kata yang baru diklik
-      if (jawabanUserGame.length < soal.suku.length) {
-        bicara(sukuTerpilih);
+      if (jawabanUser.includes('')) {
+        bicara(teks);
         return;
       }
 
-      // Jika kotak terakhir sudah terisi: biarkan suara suku kata terakhir selesai dulu
+      // Jika kotak terakhir sudah terisi: pastikan suara suku kata terakhir benar-benar terdengar dulu
       sedangMenungguCekGame = true;
       const indeksSoalSaatIni = idxGame;
+      const waktuMulaiUcap = Date.now();
       let sudahDicek = false;
 
       const jalankanPenilaian = () => {
@@ -1940,18 +2009,28 @@
         cekJawabanGame();
       };
 
-      // Pengaman batas waktu maksimal 1,6 detik jika event selesai suara Android tertahan
-      timerCekSusun = setTimeout(jalankanPenilaian, 1600);
+      // Pengaman batas waktu maksimal 2,3 detik jika event selesai suara Android tertahan
+      timerCekSusun = setTimeout(jalankanPenilaian, 2300);
 
-      // Ucapkan suku kata terakhir sampai selesai, lalu beri jeda tenang 700 ms sebelum pujian & mikrofon
-      bicara(sukuTerpilih, () => {
+      // Tambahkan titik agar TTS Android melafalkan suku kata 2 huruf (seperti "ri") secara utuh
+      bicara(teks + '.', () => {
         if (sudahDicek) return;
         if (timerCekSusun) clearTimeout(timerCekSusun);
-        timerCekSusun = setTimeout(jalankanPenilaian, 700);
+
+        // Pastikan total waktu dengar suku kata terakhir minimal 1,35 detik agar tidak terpotong
+        const sudahBerjalan = Date.now() - waktuMulaiUcap;
+        const sisaJedaAman = Math.max(650, 1350 - sudahBerjalan);
+        timerCekSusun = setTimeout(jalankanPenilaian, sisaJedaAman);
       });
     }
 
     function resetSlot(idx) {
+      if (timerCekSusun) {
+        clearTimeout(timerCekSusun);
+        timerCekSusun = null;
+      }
+      sedangMenungguCekGame = false;
+
       jawabanUser[idx] = '';
       const slotEl = document.getElementById('slot-' + idx);
       slotEl.innerText = '?';
@@ -1972,6 +2051,10 @@
         bicara(pujian.suara + ' Sekarang tekan mikrofon untuk mengucapkan, atau tekan ulangi.');
 
         document.getElementById('voiceBoxGame').style.display = 'block';
+        const btnMic = document.getElementById('btnMicGame');
+        btnMic.innerText = '🎤';
+        btnMic.classList.remove('sedang-rekam');
+        btnMic.classList.add('siap-tekan');
         catatKeServer('Bermain Susun Kata', soal.kata, 'Berhasil Susun');
       } else {
         fb.style.color = '#D84315';
@@ -2002,7 +2085,12 @@
 
       function resetTombolMic() {
         btnMic.style.background = '';
-        btnMic.innerHTML = '🎤 Tekan &amp; Ucapkan: "<span id="targetKataMic">' + soalGame[idxGame].kata + '</span>"';
+        btnMic.classList.remove('sedang-rekam');
+        btnMic.innerText = '🎤';
+        const hasilTeks = (hasilEl.innerText || '').toLowerCase();
+        if (!hasilTeks.includes('lanjut...')) {
+          btnMic.classList.add('siap-tekan');
+        }
       }
 
       hentikanRekamanAktif();
@@ -2012,8 +2100,9 @@
       directRec.interimResults = false;
       directRec.maxAlternatives = 3;
 
-      btnMic.style.background = '#E76F51';
-      btnMic.innerHTML = '🎙️ Mendengarkan... Ucapkan "<span id="targetKataMic">' + targetKata + '</span>"';
+      btnMic.classList.remove('siap-tekan');
+      btnMic.classList.add('sedang-rekam');
+      btnMic.innerText = '🎙️';
 
       directRec.onresult = function(event) {
         let cocok = false;
@@ -2023,8 +2112,10 @@
           if (i === 0) ucapan = t;
           if (t === targetKata || t.includes(targetKata)) { cocok = true; break; }
         }
-        resetTombolMic();
         if (cocok) {
+          btnMic.style.background = '';
+          btnMic.classList.remove('siap-tekan', 'sedang-rekam');
+          btnMic.innerText = '🎤';
           const pujian = buatPujianPersonal('ucap', targetKata);
           hasilEl.style.color = '#2E7D32';
           hasilEl.innerText = pujian.teks + ' ➡️ Lanjut...';
