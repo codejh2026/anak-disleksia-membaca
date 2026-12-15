@@ -484,7 +484,7 @@
       <div class="pilihan-wrap" id="pilihanGame"></div>
       <div class="feedback-text" id="feedbackGame"></div>
 
-      <!-- Mikrofon langsung berjalan di layar ini (tanpa popup) -->
+      <!-- Mikrofon langsung berjalan di layar ini -->
       <div class="voice-box" id="voiceBoxGame">
         <div style="font-size: 15px; color: #3A506B; margin-bottom: 10px;">
           Sekarang coba ucapkan kata tersebut:
@@ -515,11 +515,12 @@
     </button>
   </div>
 
+  <!-- Wadah suntikan JSON aman dari Google Apps Script (otomatis diabaikan saat dibuka di GitHub Pages) -->
+  <script type="application/json" id="gasInjectedData"><?!= initialMasterKata ?></script>
+
   <script>
-    // GANTI BARIS DI BAWAH INI DENGAN WEB APP URL (/exec) DARI GOOGLE APPS SCRIPT BAPAK
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwf3m6PZ8okP9FXCIcBkuDaYBd1jFExpJfXKoWuGj39VcrVZzzNv_8VD0Fw1jvgwRyiBg/exec';
 
-    // 32 Kata tertanam langsung agar loading awal 0 ms tanpa menunggu server
     const DATA_CADANGAN = [
       {emoji:'🪑',suku:['me','ja'],kata:'meja',kategori:'Rumah'},
       {emoji:'💺',suku:['kur','si'],kata:'kursi',kategori:'Rumah'},
@@ -555,8 +556,21 @@
       {emoji:'🤖',suku:['ro','bot'],kata:'robot',kategori:'Mainan & Alat Tulis'}
     ];
 
-    // Stale-While-Revalidate: pakai cache lokal (0 ms), lalu sinkronkan dari GAS di latar belakang
-    let semuaKata = JSON.parse(localStorage.getItem('cacheMasterKataV2') || 'null') || DATA_CADANGAN;
+    function muatDataAwal() {
+      try {
+        const el = document.getElementById('gasInjectedData');
+        if (el && el.textContent.trim().startsWith('[')) {
+          const parsed = JSON.parse(el.textContent);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            localStorage.setItem('cacheMasterKataV2', JSON.stringify(parsed));
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(localStorage.getItem('cacheMasterKataV2') || 'null') || DATA_CADANGAN;
+    }
+
+    let semuaKata = muatDataAwal();
     let daftarKataEja = [...semuaKata];
     let soalGame = [...semuaKata];
 
@@ -575,7 +589,8 @@
         document.getElementById('inputNamaSiswa').value = namaTersimpan;
       }
 
-      if (GAS_API_URL.startsWith('https://')) {
+      const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
+      if (!sedangDiGas && GAS_API_URL.startsWith('https://')) {
         fetch(GAS_API_URL + '?api=1')
           .then(r => r.json())
           .then(res => {
@@ -595,9 +610,13 @@
 
     function catatKeServer(aktivitas, materi, hasil) {
       const nama = document.getElementById('inputNamaSiswa').value.trim() || 'Siswa (Tanpa Nama)';
-      if (!GAS_API_URL.startsWith('https://')) return;
 
-      // Optimistic Background POST (0 ms UI blocking, tanpa CORS preflight)
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.simpanRiwayat(nama, aktivitas, materi, hasil);
+        return;
+      }
+
+      if (!GAS_API_URL.startsWith('https://')) return;
       fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -633,6 +652,7 @@
 
     function keHalaman(idLayar) {
       hentikanRekamanAktif();
+      batalkanTimerTracing();
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       document.getElementById(idLayar).classList.add('active');
       document.getElementById('btnBack').style.visibility = (idLayar === 'screen-home') ? 'hidden' : 'visible';
@@ -674,6 +694,14 @@
     const strokeCtx = strokeCanvas.getContext('2d');
 
     let sedangMenulis = false;
+    let timerResetTracing = null;
+
+    function batalkanTimerTracing() {
+      if (timerResetTracing) {
+        clearTimeout(timerResetTracing);
+        timerResetTracing = null;
+      }
+    }
 
     function karakterTargetSaatIni() {
       return bentukHurufAktif === 'besar' ? hurufAktif.toUpperCase() : hurufAktif.toLowerCase();
@@ -729,6 +757,7 @@
     }
 
     function hapusKanvas() {
+      batalkanTimerTracing();
       strokeCtx.clearRect(0, 0, 254, 254);
       document.getElementById('feedbackTracing').innerText = '';
       gambarPanduanHuruf();
@@ -743,6 +772,10 @@
 
     function mulaiCoret(e) {
       if (e.cancelable) e.preventDefault();
+      if (timerResetTracing) {
+        batalkanTimerTracing();
+        document.getElementById('feedbackTracing').innerText = '';
+      }
       sedangMenulis = true;
       const p = posisiSentuh(e);
 
@@ -821,10 +854,15 @@
       const cakupanHuruf = targetTertutup / totalPixelTarget;
 
       if (akurasiDalamJalur < 0.52 || cakupanHuruf < 0.22) {
+        batalkanTimerTracing();
         fb.style.color = '#D84315';
         fb.innerText = '🌱 Hampir tepat! Yuk pelan-pelan ikuti bayangan huruf ' + charTarget;
         bicara('Hampir tepat! Yuk pelan-pelan ikuti garis bayangan hurufnya, kita coba lagi ya');
         catatKeServer('Belajar Huruf', labelJenis + charTarget, 'Perlu Latihan Ulang');
+
+        timerResetTracing = setTimeout(() => {
+          hapusKanvas();
+        }, 3800);
         return;
       }
 
