@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Anak Disleksia Membaca</title>
+  <title>Sahabat Pintar Membaca</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap" rel="stylesheet">
@@ -87,6 +87,38 @@
       font-size: 16px;
       color: #5A6B7C;
       margin-bottom: 16px;
+    }
+
+    .sapaan-box {
+      width: 100%;
+      background: #E8F5E9;
+      border: 2px solid #A5D6A7;
+      color: #1B4332;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sapaan-box:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sapaan-audio {
+      flex: 0 0 auto;
+      background: #FFFDF7;
+      border: 2px solid #81C784;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 16px;
+      cursor: pointer;
     }
 
     .input-nama {
@@ -252,8 +284,21 @@
     }
 
     .emoji-besar {
-      font-size: 70px;
+      font-size: 74px;
+      line-height: 1;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 8px;
+    }
+
+    .emoji-besar svg,
+    .emoji-besar img {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      display: block;
     }
 
     .suku-kata-wrap {
@@ -509,14 +554,23 @@
 
   <header>
     <button class="btn-icon" id="btnBack" onclick="keHalaman('screen-home')" style="visibility: hidden;">⬅ Menu</button>
-    <span style="font-weight: bold; font-size: 16px;">Ayo Membaca</span>
+    <span style="font-weight: bold; font-size: 15px;">Sahabat Pintar Membaca</span>
     <button class="btn-icon" id="btnAudio" onclick="toggleAudio()">🔊 Suara: ON</button>
   </header>
 
   <!-- 1. HALAMAN UTAMA -->
   <div id="screen-home" class="screen active">
     <div style="font-size: 60px; margin-bottom: 8px;">📖</div>
-    <h1>Anak Disleksia Membaca</h1>
+    <h1>Sahabat Pintar Membaca</h1>
+    <p class="sub" style="font-weight: bold; color: #3A506B; margin-bottom: 12px;">
+      Media Belajar Huruf &amp; Suku Kata Interaktif
+    </p>
+
+    <div class="sapaan-box" id="boxSapaanAwal" onclick="putarSapaanSambutan()">
+      <span id="teksSapaanAwal">👋 Halo! Selamat datang, ayo kita belajar bersama!</span>
+      <button type="button" class="btn-sapaan-audio" aria-label="Dengar sapaan">🔊</button>
+    </div>
+
     <p class="sub">Tulis namamu lalu pilih kegiatan di bawah ini</p>
 
     <input type="text" id="inputNamaSiswa" class="input-nama"
@@ -693,14 +747,14 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwf3m6PZ8okP9FXCIcBkuDaYBd1jFExpJfXKoWuGj39VcrVZzzNv_8VD0Fw1jvgwRyiBg/exec';
 
     const DATA_CADANGAN = [
-      {emoji:'🪑',suku:['me','ja'],kata:'meja',kategori:'Rumah'},
-      {emoji:'💺',suku:['kur','si'],kata:'kursi',kategori:'Rumah'},
+      {emoji:'svg:meja',suku:['me','ja'],kata:'meja',kategori:'Rumah'},
+      {emoji:'🪑',suku:['kur','si'],kata:'kursi',kategori:'Rumah'},
       {emoji:'🚪',suku:['pin','tu'],kata:'pintu',kategori:'Rumah'},
       {emoji:'🥛',suku:['ge','las'],kata:'gelas',kategori:'Rumah'},
       {emoji:'🧹',suku:['sa','pu'],kata:'sapu',kategori:'Rumah'},
       {emoji:'🪣',suku:['em','ber'],kata:'ember',kategori:'Rumah'},
       {emoji:'🛋️',suku:['so','fa'],kata:'sofa',kategori:'Rumah'},
-      {emoji:'🗄️',suku:['le','ma','ri'],kata:'lemari',kategori:'Rumah'},
+      {emoji:'svg:lemari',suku:['le','ma','ri'],kata:'lemari',kategori:'Rumah'},
       {emoji:'🥄',suku:['sen','dok'],kata:'sendok',kategori:'Rumah'},
       {emoji:'🍴',suku:['gar','pu'],kata:'garpu',kategori:'Rumah'},
       {emoji:'🍽️',suku:['pi','ring'],kata:'piring',kategori:'Rumah'},
@@ -708,7 +762,7 @@
       {emoji:'🫖',suku:['te','ko'],kata:'teko',kategori:'Rumah'},
       {emoji:'🪞',suku:['cer','min'],kata:'cermin',kategori:'Rumah'},
       {emoji:'⏰',suku:['jam'],kata:'jam',kategori:'Rumah'},
-      {emoji:'🛌',suku:['ban','tal'],kata:'bantal',kategori:'Rumah'},
+      {emoji:'svg:bantal',suku:['ban','tal'],kata:'bantal',kategori:'Rumah'},
       {emoji:'🪮',suku:['si','sir'],kata:'sisir',kategori:'Rumah'},
       {emoji:'🔑',suku:['kun','ci'],kata:'kunci',kategori:'Rumah'},
       {emoji:'⚽',suku:['bo','la'],kata:'bola',kategori:'Mainan & Alat Tulis'},
@@ -754,11 +808,126 @@
     let alfabetSudahDirender = false;
     let directRec = null;
 
-    (function init() {
-      const namaTersimpan = localStorage.getItem('namaSiswaDisleksia');
-      if (namaTersimpan) {
-        document.getElementById('inputNamaSiswa').value = namaTersimpan;
+    let sapaanAwalSudahDiputar = false;
+
+    function validasiNamaAnak(teksMentah) {
+      const bersih = (teksMentah || '').replace(/\s+/g, ' ').trim();
+      if (!bersih) return { status: 'kosong', nama: '' };
+
+      // Hanya boleh huruf dan spasi, panjang 2-25 karakter
+      if (!/^[a-zA-Z\s]{2,25}$/.test(bersih)) {
+        return { status: 'tidak_valid', nama: '' };
       }
+
+      const tanpaSpasi = bersih.replace(/\s+/g, '').toLowerCase();
+      if (tanpaSpasi.length < 2) return { status: 'tidak_valid', nama: '' };
+
+      // Tolak jika semua huruf sama (misal "aa", "iii") atau ada 3+ huruf kembar berurutan
+      if (/^(.)\1+$/.test(tanpaSpasi) || /(.)\1{2,}/.test(tanpaSpasi)) {
+        return { status: 'tidak_valid', nama: '' };
+      }
+
+      // Wajib mengandung huruf vokal & minimal 1 huruf konsonan (menolak "qwrt", "aiueo", dll.)
+      if (!/[aiueoy]/.test(tanpaSpasi) || !/[bcdfghjklmnpqrstvwxz]/.test(tanpaSpasi)) {
+        return { status: 'tidak_valid', nama: '' };
+      }
+
+      // Tolak ketikan acak keyboard atau kata uji coba
+      const kataTerlarang = ['asdf', 'qwer', 'zxcv', 'hjkl', 'tes', 'test', 'abc', 'xyz', 'nama', 'aku', 'saya'];
+      if (kataTerlarang.includes(tanpaSpasi)) {
+        return { status: 'tidak_valid', nama: '' };
+      }
+
+      // Rapikan huruf kapital di awal setiap kata (misal "gadiza" -> "Gadiza")
+      const namaRapi = bersih
+        .toLowerCase()
+        .split(' ')
+        .map(kata => kata.charAt(0).toUpperCase() + kata.slice(1))
+        .join(' ');
+
+      return { status: 'valid', nama: namaRapi };
+    }
+
+    function ambilNamaValid() {
+      const inputEl = document.getElementById('inputNamaSiswa');
+      if (!inputEl) return '';
+      const hasil = validasiNamaAnak(inputEl.value);
+      return hasil.status === 'valid' ? hasil.nama : '';
+    }
+
+    function aturGayaKotakSapaan(peringatan) {
+      const box = document.getElementById('boxSapaanAwal');
+      if (!box) return;
+      if (peringatan) {
+        box.style.background = '#FFF3CD';
+        box.style.borderColor = '#F4A261';
+        box.style.color = '#7F4F24';
+      } else {
+        box.style.background = '#E8F5E9';
+        box.style.borderColor = '#A5D6A7';
+        box.style.color = '#1B4332';
+      }
+    }
+
+    function perbaruiTeksSapaan() {
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const el = document.getElementById('teksSapaanAwal');
+      if (!el || !inputEl) return;
+
+      const hasil = validasiNamaAnak(inputEl.value);
+      if (hasil.status === 'valid') {
+        aturGayaKotakSapaan(false);
+        el.innerText = '👋 Halo, ' + hasil.nama + '! Senang bertemu lagi, ayo semangat belajar!';
+      } else if (hasil.status === 'tidak_valid') {
+        aturGayaKotakSapaan(true);
+        el.innerText = '✍️ Wah, sepertinya itu bukan nama ya. Yuk ketik nama panggilanmu!';
+      } else {
+        aturGayaKotakSapaan(false);
+        el.innerText = '👋 Halo! Selamat datang, ayo kita belajar bersama!';
+      }
+    }
+
+    function putarSapaanSambutan() {
+      sapaanAwalSudahDiputar = true;
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const hasil = validasiNamaAnak(inputEl ? inputEl.value : '');
+
+      if (hasil.status === 'valid') {
+        bicara('Halo ' + hasil.nama + '! Selamat datang kembali di Sahabat Pintar Membaca. Ayo pilih kegiatan di bawah ini!');
+      } else if (hasil.status === 'tidak_valid') {
+        bicara('Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!');
+      } else {
+        bicara('Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!');
+      }
+    }
+
+    (function init() {
+      const namaTersimpan = localStorage.getItem('namaSiswaMembaca') || localStorage.getItem('namaSiswaDisleksia');
+      const hasilAwal = validasiNamaAnak(namaTersimpan);
+      if (hasilAwal.status === 'valid') {
+        document.getElementById('inputNamaSiswa').value = hasilAwal.nama;
+      } else {
+        localStorage.removeItem('namaSiswaMembaca');
+        localStorage.removeItem('namaSiswaDisleksia');
+      }
+      perbaruiTeksSapaan();
+
+      // Coba putar sapaan hangat segera setelah halaman terbuka/refresh
+      setTimeout(() => {
+        if (!sapaanAwalSudahDiputar && document.getElementById('screen-home').classList.contains('active')) {
+          putarSapaanSambutan();
+        }
+      }, 450);
+
+      // Pengaman jika browser HP menahan suara otomatis sebelum sentuhan pertama di layar kosong
+      const picuSentuhanPertama = (e) => {
+        document.removeEventListener('pointerdown', picuSentuhanPertama);
+        if (e.target && e.target.closest('button')) return;
+        if (document.getElementById('screen-home').classList.contains('active')) {
+          putarSapaanSambutan();
+        }
+      };
+      document.addEventListener('pointerdown', picuSentuhanPertama, { once: true });
 
       const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
       if (!sedangDiGas && GAS_API_URL.startsWith('https://')) {
@@ -775,15 +944,29 @@
     })();
 
     function simpanNamaLokal() {
-      const nama = document.getElementById('inputNamaSiswa').value.trim();
-      localStorage.setItem('namaSiswaDisleksia', nama);
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const hasil = validasiNamaAnak(inputEl.value);
+
+      if (hasil.status === 'valid') {
+        inputEl.value = hasil.nama;
+        localStorage.setItem('namaSiswaMembaca', hasil.nama);
+        perbaruiTeksSapaan();
+        bicara('Halo ' + hasil.nama + '! Senang berkenalan denganmu. Ayo pilih kegiatan belajar atau bermain!');
+      } else if (hasil.status === 'tidak_valid') {
+        localStorage.removeItem('namaSiswaMembaca');
+        perbaruiTeksSapaan();
+        bicara('Wah, sepertinya itu bukan nama panggilan ya. Yuk tulis nama panggilanmu dulu!');
+      } else {
+        localStorage.removeItem('namaSiswaMembaca');
+        perbaruiTeksSapaan();
+      }
     }
 
     let hitungPujian = 0;
     let indeksPujianTerakhir = -1;
 
     function buatPujianPersonal(jenis, detail) {
-      const nama = document.getElementById('inputNamaSiswa').value.trim();
+      const nama = ambilNamaValid();
       hitungPujian++;
 
       // Sesekali menyebut nama panggilan anak (~60% peluang jika nama diisi) agar terasa hangat & tidak kaku
@@ -840,7 +1023,7 @@
     let indeksBimbinganTerakhir = -1;
 
     function buatBimbinganPersonal(jenis, charTarget) {
-      const nama = document.getElementById('inputNamaSiswa').value.trim();
+      const nama = ambilNamaValid();
       hitungBimbingan++;
 
       // Sesekali menyebut nama panggilan anak (~55% peluang jika nama diisi) agar tetap hangat & menenangkan
@@ -929,7 +1112,7 @@
     }
 
     function catatKeServer(aktivitas, materi, hasil) {
-      const nama = document.getElementById('inputNamaSiswa').value.trim() || 'Siswa (Tanpa Nama)';
+      const nama = ambilNamaValid() || 'Siswa (Tanpa Nama)';
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run.simpanRiwayat(nama, aktivitas, materi, hasil);
@@ -1533,10 +1716,51 @@
       keHalaman('screen-mengeja');
     }
 
+    const ILUSTRASI_BENDA_TUNGGAL = {
+      bantal: `<svg viewBox="0 0 120 120" aria-label="Bantal">
+        <path d="M22 36 Q60 28 98 36 Q106 60 98 84 Q60 92 22 84 Q14 60 22 36 Z" fill="#FFFDF7" stroke="#5C7CFA" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M22 36 Q32 45 36 52 M98 36 Q88 45 84 52 M22 84 Q32 75 36 68 M98 84 Q88 75 84 68" stroke="#91A7FF" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M38 56 Q60 63 82 56" stroke="#BAC8FF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      </svg>`,
+      meja: `<svg viewBox="0 0 120 120" aria-label="Meja">
+        <polygon points="24,42 96,42 108,58 12,58" fill="#D99B66" stroke="#7F4F24" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="12" y="58" width="96" height="9" rx="3" fill="#B07D4F" stroke="#7F4F24" stroke-width="4"/>
+        <rect x="20" y="67" width="9" height="36" rx="2" fill="#9C6644" stroke="#7F4F24" stroke-width="3.5"/>
+        <rect x="91" y="67" width="9" height="36" rx="2" fill="#9C6644" stroke="#7F4F24" stroke-width="3.5"/>
+        <rect x="34" y="67" width="7" height="24" rx="2" fill="#7F4F24"/>
+        <rect x="79" y="67" width="7" height="24" rx="2" fill="#7F4F24"/>
+      </svg>`,
+      lemari: `<svg viewBox="0 0 120 120" aria-label="Lemari">
+        <rect x="28" y="16" width="64" height="86" rx="6" fill="#D99B66" stroke="#7F4F24" stroke-width="4"/>
+        <line x1="60" y1="16" x2="60" y2="102" stroke="#7F4F24" stroke-width="4"/>
+        <circle cx="52" cy="59" r="3.5" fill="#582F0E"/>
+        <circle cx="68" cy="59" r="3.5" fill="#582F0E"/>
+        <rect x="34" y="102" width="10" height="7" rx="2" fill="#7F4F24"/>
+        <rect x="76" y="102" width="10" height="7" rx="2" fill="#7F4F24"/>
+      </svg>`
+    };
+
+    function renderVisualBenda(el, item) {
+      const kunciKata = (item.kata || '').toLowerCase().trim();
+      const visual = (item.emoji || '').trim();
+
+      if (ILUSTRASI_BENDA_TUNGGAL[kunciKata]) {
+        el.innerHTML = ILUSTRASI_BENDA_TUNGGAL[kunciKata];
+        return;
+      }
+
+      if (visual.startsWith('http://') || visual.startsWith('https://')) {
+        el.innerHTML = '<img src="' + visual + '" alt="' + item.kata + '">';
+        return;
+      }
+
+      el.textContent = visual || '📦';
+    }
+
     function tampilkanKataEja() {
       const item = daftarKataEja[idxEja];
       document.getElementById('ejaKategori').innerText = item.kategori;
-      document.getElementById('ejaEmoji').innerText = item.emoji;
+      renderVisualBenda(document.getElementById('ejaEmoji'), item);
 
       const wrap = document.getElementById('ejaSukuWrap');
       wrap.innerHTML = '';
@@ -1598,7 +1822,7 @@
       jawabanUser = new Array(jumlahSuku).fill('');
 
       document.getElementById('gameKategori').innerText = soal.kategori;
-      document.getElementById('gameEmoji').innerText = soal.emoji;
+      renderVisualBenda(document.getElementById('gameEmoji'), soal);
       document.getElementById('feedbackGame').innerText = '';
       document.getElementById('voiceBoxGame').style.display = 'none';
       document.getElementById('voiceHasilGame').innerText = '';
