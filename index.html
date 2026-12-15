@@ -688,6 +688,11 @@
     maskCanvas.height = 254;
     const maskCtx = maskCanvas.getContext('2d');
 
+    const coreCanvas = document.createElement('canvas');
+    coreCanvas.width = 254;
+    coreCanvas.height = 254;
+    const coreCtx = coreCanvas.getContext('2d');
+
     const strokeCanvas = document.createElement('canvas');
     strokeCanvas.width = 254;
     strokeCanvas.height = 254;
@@ -743,17 +748,31 @@
       ctx.fillText(charTarget, 127, 134);
       ctx.restore();
 
+      // Lapis 1: Zona toleransi jalur (lebih presisi agar coretan melenceng terdeteksi)
       maskCtx.clearRect(0, 0, 254, 254);
       maskCtx.save();
       maskCtx.font = 'bold 165px Verdana, Arial, sans-serif';
       maskCtx.textAlign = 'center';
       maskCtx.textBaseline = 'middle';
       maskCtx.fillStyle = '#000000';
-      maskCtx.lineWidth = 28;
+      maskCtx.lineWidth = 16;
       maskCtx.strokeStyle = '#000000';
       maskCtx.strokeText(charTarget, 127, 134);
       maskCtx.fillText(charTarget, 127, 134);
       maskCtx.restore();
+
+      // Lapis 2: Rangka inti huruf untuk mengecek kelengkapan bentuk dari ujung ke ujung
+      coreCtx.clearRect(0, 0, 254, 254);
+      coreCtx.save();
+      coreCtx.font = 'bold 165px Verdana, Arial, sans-serif';
+      coreCtx.textAlign = 'center';
+      coreCtx.textBaseline = 'middle';
+      coreCtx.fillStyle = '#000000';
+      coreCtx.lineWidth = 4;
+      coreCtx.strokeStyle = '#000000';
+      coreCtx.strokeText(charTarget, 127, 134);
+      coreCtx.fillText(charTarget, 127, 134);
+      coreCtx.restore();
     }
 
     function hapusKanvas() {
@@ -817,25 +836,47 @@
     canvas.addEventListener('touchend', berhentiCoret);
 
     function periksaTulisan() {
-      const maskData = maskCtx.getImageData(0, 0, 254, 254).data;
-      const userData = strokeCtx.getImageData(0, 0, 254, 254).data;
+      const lebar = 254;
+      const tinggi = 254;
+      const maskData = maskCtx.getImageData(0, 0, lebar, tinggi).data;
+      const coreData = coreCtx.getImageData(0, 0, lebar, tinggi).data;
+      const userData = strokeCtx.getImageData(0, 0, lebar, tinggi).data;
 
-      let totalPixelTarget = 0;
       let totalPixelUser = 0;
       let userDalamJalur = 0;
-      let targetTertutup = 0;
+      let totalPixelInti = 0;
+      let intiTertutup = 0;
 
-      for (let i = 3; i < maskData.length; i += 4) {
-        const isTarget = maskData[i] > 50;
-        const isUser = userData[i] > 50;
+      // Kisi 18x18 px untuk memetakan kelengkapan seluruh bagian rangka huruf
+      const ukuranSel = 18;
+      const jmlKolom = Math.ceil(lebar / ukuranSel);
+      const jmlBaris = Math.ceil(tinggi / ukuranSel);
+      const selRangka = new Uint8Array(jmlKolom * jmlBaris);
+      const selTerisi = new Uint8Array(jmlKolom * jmlBaris);
 
-        if (isTarget) {
-          totalPixelTarget++;
-          if (isUser) targetTertutup++;
-        }
-        if (isUser) {
-          totalPixelUser++;
-          if (isTarget) userDalamJalur++;
+      for (let y = 0; y < tinggi; y++) {
+        const barisSel = Math.floor(y / ukuranSel);
+        for (let x = 0; x < lebar; x++) {
+          const idxAlpha = (y * lebar + x) * 4 + 3;
+          const idxSel = barisSel * jmlKolom + Math.floor(x / ukuranSel);
+
+          const isZonaToleransi = maskData[idxAlpha] > 50;
+          const isIntiHuruf = coreData[idxAlpha] > 50;
+          const isCoretanUser = userData[idxAlpha] > 50;
+
+          if (isIntiHuruf) {
+            totalPixelInti++;
+            selRangka[idxSel] = 1;
+            if (isCoretanUser) intiTertutup++;
+          }
+
+          if (isCoretanUser) {
+            totalPixelUser++;
+            if (isZonaToleransi) {
+              userDalamJalur++;
+              selTerisi[idxSel] = 1;
+            }
+          }
         }
       }
 
@@ -843,21 +884,32 @@
       const charTarget = karakterTargetSaatIni();
       const labelJenis = bentukHurufAktif === 'besar' ? 'Huruf Besar ' : 'Huruf Kecil ';
 
-      if (totalPixelUser < 80) {
+      if (totalPixelUser < 120) {
         fb.style.color = '#D84315';
         fb.innerText = '✍️ Ayo tulis dulu huruf ' + charTarget + ' dengan jarimu ya!';
         bicara('Ayo tulis dulu hurufnya dengan jarimu ya');
         return;
       }
 
-      const akurasiDalamJalur = userDalamJalur / totalPixelUser;
-      const cakupanHuruf = targetTertutup / totalPixelTarget;
+      let totalSelWajib = 0;
+      let totalSelTerpenuhi = 0;
+      for (let s = 0; s < selRangka.length; s++) {
+        if (selRangka[s] === 1) {
+          totalSelWajib++;
+          if (selTerisi[s] === 1) totalSelTerpenuhi++;
+        }
+      }
 
-      if (akurasiDalamJalur < 0.52 || cakupanHuruf < 0.22) {
+      const akurasiDalamJalur = userDalamJalur / totalPixelUser;
+      const rasioKelengkapan = totalSelWajib > 0 ? (totalSelTerpenuhi / totalSelWajib) : 0;
+      const cakupanInti = totalPixelInti > 0 ? (intiTertutup / totalPixelInti) : 0;
+
+      // 1. Cek jika coretan keluar jalur, arsiran acak, atau salah bentuk huruf
+      if (akurasiDalamJalur < 0.65) {
         batalkanTimerTracing();
         fb.style.color = '#D84315';
-        fb.innerText = '🌱 Hampir tepat! Yuk pelan-pelan ikuti bayangan huruf ' + charTarget;
-        bicara('Hampir tepat! Yuk pelan-pelan ikuti garis bayangan hurufnya, kita coba lagi ya');
+        fb.innerText = '🌱 Masih keluar garis! Yuk pelan-pelan ikuti bayangan huruf ' + charTarget;
+        bicara('Masih keluar garis. Yuk pelan-pelan ikuti bayangan hurufnya, kita coba lagi ya');
         catatKeServer('Belajar Huruf', labelJenis + charTarget, 'Perlu Latihan Ulang');
 
         timerResetTracing = setTimeout(() => {
@@ -866,6 +918,17 @@
         return;
       }
 
+      // 2. Cek jika jalur sudah benar tetapi huruf belum ditulis sampai selesai
+      if (rasioKelengkapan < 0.70 || cakupanInti < 0.42) {
+        batalkanTimerTracing();
+        fb.style.color = '#E65100';
+        fb.innerText = '✏️ Bagus! Lanjutkan menulis sampai seluruh garis huruf ' + charTarget + ' penuh ya';
+        bicara('Bagus! Lanjutkan menulis sampai seluruh garis hurufnya penuh ya');
+        return;
+      }
+
+      // 3. Lolos: Jalur presisi dan seluruh bagian huruf lengkap tertulis
+      batalkanTimerTracing();
       fb.style.color = '#2E7D32';
       fb.innerText = '🌟 Luar Biasa! Tulisan huruf ' + charTarget + ' rapi sekali!';
       bicara('Luar biasa! Tulisanmu rapi sekali!');
