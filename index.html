@@ -375,6 +375,86 @@
       flex-wrap: wrap;
       margin-top: 8px;
     }
+
+    .simbol-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 360px;
+      margin: 10px auto 0;
+    }
+
+    .simbol-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+      margin: 12px auto 0;
+    }
+
+    .btn-simbol {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 6px;
+      border-radius: 20px;
+      border: 3px solid #D5CCB3;
+      background: var(--kartu);
+      color: var(--teks-utama);
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+      transition: transform 0.08s ease;
+    }
+
+    .btn-simbol:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .simbol-ikon {
+      font-size: 34px;
+      line-height: 1.1;
+    }
+
+    .simbol-teks {
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+    }
+
+    .simbol-dengar {
+      background: #E3F2FD;
+      border-color: #64B5F6;
+      color: #0D47A1;
+    }
+
+    .simbol-periksa {
+      background: #D8F3DC;
+      border-color: #52B788;
+      color: #1B4332;
+    }
+
+    .simbol-kembali {
+      background: #F3EFE2;
+      border-color: #C8BEA2;
+      color: #3E3A2F;
+    }
+
+    .simbol-ulang {
+      background: #FFF3CD;
+      border-color: #F4A261;
+      color: #7F4F24;
+    }
+
+    .simbol-lanjut {
+      background: #DBEAFE;
+      border-color: #4A90E2;
+      color: #1E3A8A;
+    }
   </style>
 </head>
 <body>
@@ -441,15 +521,30 @@
 
     <div class="feedback-text" id="feedbackTracing"></div>
 
-    <div class="row-btn">
-      <button class="btn-icon" onclick="bicara('Huruf ' + hurufAktif.toLowerCase())">🔊 Dengar</button>
-      <button class="btn-icon" style="background:#D8F3DC; border-color:#52B788;" onclick="periksaTulisan()">✅ Periksa</button>
+    <div class="simbol-grid-2">
+      <button class="btn-simbol simbol-dengar" onclick="bicara('Huruf ' + hurufAktif.toLowerCase())">
+        <span class="simbol-ikon">🔊</span>
+        <span class="simbol-teks">Dengar</span>
+      </button>
+      <button class="btn-simbol simbol-periksa" onclick="periksaTulisan()">
+        <span class="simbol-ikon">✅</span>
+        <span class="simbol-teks">Periksa</span>
+      </button>
     </div>
 
-    <div class="row-btn" style="margin-top: 12px;">
-      <button class="btn-icon" onclick="navigasiTracing(-1)">⬅ Kembali</button>
-      <button class="btn-icon" style="background:#FFF3CD; border-color:#F4A261;" onclick="cobaLagiTracing()">🔄 Coba Lagi</button>
-      <button class="btn-icon" style="background:#E3F2FD; border-color:#90CAF9;" onclick="navigasiTracing(1)">Lanjut ➡</button>
+    <div class="simbol-grid-3">
+      <button class="btn-simbol simbol-kembali" onclick="navigasiTracing(-1)">
+        <span class="simbol-ikon">⬅️</span>
+        <span class="simbol-teks">Kembali</span>
+      </button>
+      <button class="btn-simbol simbol-ulang" onclick="cobaLagiTracing()">
+        <span class="simbol-ikon">🔄</span>
+        <span class="simbol-teks">Ulangi</span>
+      </button>
+      <button class="btn-simbol simbol-lanjut" onclick="navigasiTracing(1)">
+        <span class="simbol-ikon">➡️</span>
+        <span class="simbol-teks">Lanjut</span>
+      </button>
     </div>
   </div>
 
@@ -466,13 +561,20 @@
       <div class="badge-kategori" id="ejaKategori">Rumah</div>
       <div class="emoji-besar" id="ejaEmoji">🪑</div>
       <div class="suku-kata-wrap" id="ejaSukuWrap"></div>
-      <button class="btn-icon" style="margin-top:8px; background:#E3F2FD;" onclick="bacaKataUtuh()">
-        🔊 Baca Kata Utuh
+      <button class="btn-simbol simbol-dengar" style="width: 170px; margin: 10px auto 0;" onclick="bacaKataUtuh()">
+        <span class="simbol-ikon">🔊</span>
+        <span class="simbol-teks">Dengar Kata</span>
       </button>
     </div>
-    <div class="row-btn">
-      <button class="btn-icon" onclick="gantiKataEja(-1)">⬅ Kembali</button>
-      <button class="btn-icon" style="background:#D8F3DC; border-color:#52B788;" onclick="gantiKataEja(1)">Lanjut ➡</button>
+    <div class="simbol-grid-2">
+      <button class="btn-simbol simbol-kembali" onclick="gantiKataEja(-1)">
+        <span class="simbol-ikon">⬅️</span>
+        <span class="simbol-teks">Kembali</span>
+      </button>
+      <button class="btn-simbol simbol-lanjut" onclick="gantiKataEja(1)">
+        <span class="simbol-ikon">➡️</span>
+        <span class="simbol-teks">Lanjut</span>
+      </button>
     </div>
   </div>
 
@@ -519,10 +621,19 @@
       </div>
     </div>
 
-    <div class="row-btn" style="margin-top: 10px;">
-      <button class="btn-icon" id="btnPrevGame" onclick="soalSebelumnya()">⬅ Kembali</button>
-      <button class="btn-icon" id="btnRetryGame" style="background:#FFF3CD; border-color:#F4A261;" onclick="cobaLagiGame()">🔄 Coba Lagi</button>
-      <button class="btn-icon" id="btnNextGame" style="background:#D8F3DC; border-color:#52B788;" onclick="soalBerikutnya()">Lanjut ➡</button>
+    <div class="simbol-grid-3">
+      <button class="btn-simbol simbol-kembali" id="btnPrevGame" onclick="soalSebelumnya()">
+        <span class="simbol-ikon">⬅️</span>
+        <span class="simbol-teks">Kembali</span>
+      </button>
+      <button class="btn-simbol simbol-ulang" id="btnRetryGame" onclick="cobaLagiGame()">
+        <span class="simbol-ikon">🔄</span>
+        <span class="simbol-teks">Ulangi</span>
+      </button>
+      <button class="btn-simbol simbol-lanjut" id="btnNextGame" onclick="soalBerikutnya()">
+        <span class="simbol-ikon">➡️</span>
+        <span class="simbol-teks">Lanjut</span>
+      </button>
     </div>
   </div>
 
