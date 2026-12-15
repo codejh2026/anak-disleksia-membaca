@@ -213,11 +213,11 @@
 
     .tracing-box {
       position: relative;
-      width: 260px;
-      height: 260px;
+      width: min(320px, 86vw);
+      height: min(320px, 86vw);
       background: var(--kartu);
       border: 3px dashed #B8AE94;
-      border-radius: 24px;
+      border-radius: 26px;
       margin: 10px auto;
       touch-action: none;
     }
@@ -225,7 +225,10 @@
     canvas {
       position: relative;
       z-index: 2;
-      border-radius: 20px;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 22px;
     }
 
     .kartu-kata {
@@ -562,7 +565,7 @@
     </div>
 
     <div class="tracing-box">
-      <canvas id="kanvasHuruf" width="254" height="254"></canvas>
+      <canvas id="kanvasHuruf" width="320" height="320"></canvas>
     </div>
 
     <div class="feedback-text" id="feedbackTracing"></div>
@@ -1017,21 +1020,22 @@
       keHalaman('screen-alfabet');
     }
 
+    const UKURAN_KANVAS = 320;
     const canvas = document.getElementById('kanvasHuruf');
     const ctx = canvas.getContext('2d');
     const maskCanvas = document.createElement('canvas');
-    maskCanvas.width = 254;
-    maskCanvas.height = 254;
+    maskCanvas.width = UKURAN_KANVAS;
+    maskCanvas.height = UKURAN_KANVAS;
     const maskCtx = maskCanvas.getContext('2d');
 
     const coreCanvas = document.createElement('canvas');
-    coreCanvas.width = 254;
-    coreCanvas.height = 254;
+    coreCanvas.width = UKURAN_KANVAS;
+    coreCanvas.height = UKURAN_KANVAS;
     const coreCtx = coreCanvas.getContext('2d');
 
     const strokeCanvas = document.createElement('canvas');
-    strokeCanvas.width = 254;
-    strokeCanvas.height = 254;
+    strokeCanvas.width = UKURAN_KANVAS;
+    strokeCanvas.height = UKURAN_KANVAS;
     const strokeCtx = strokeCanvas.getContext('2d');
 
     let sedangMenulis = false;
@@ -1132,41 +1136,41 @@
       targetCtx.lineCap = 'round';
       targetCtx.lineJoin = 'round';
 
-      const andikaSiap = document.fonts && document.fonts.check('bold 165px "Andika"');
+      const andikaSiap = document.fonts && document.fonts.check('bold 215px "Andika"');
 
       if (!andikaSiap && charTarget === 'a') {
-        // Cadangan offline bentuk huruf 'a' tulis tangan sekolah
-        targetCtx.lineWidth = 22 + ekstraLebar;
+        // Cadangan offline bentuk huruf 'a' tulis tangan sekolah (skala kanvas 320px)
+        targetCtx.lineWidth = 28 + ekstraLebar;
         targetCtx.beginPath();
-        targetCtx.ellipse(114, 134, 32, 34, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(144, 168, 42, 44, 0, 0, Math.PI * 2);
         targetCtx.stroke();
 
         targetCtx.beginPath();
-        targetCtx.moveTo(146, 100);
-        targetCtx.lineTo(146, 168);
+        targetCtx.moveTo(186, 124);
+        targetCtx.lineTo(186, 212);
         targetCtx.stroke();
       } else if (!andikaSiap && charTarget === 'g') {
-        // Cadangan offline bentuk huruf 'g' tulis tangan sekolah
-        targetCtx.lineWidth = 22 + ekstraLebar;
+        // Cadangan offline bentuk huruf 'g' tulis tangan sekolah (skala kanvas 320px)
+        targetCtx.lineWidth = 28 + ekstraLebar;
         targetCtx.beginPath();
-        targetCtx.ellipse(116, 128, 31, 31, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(146, 160, 40, 40, 0, 0, Math.PI * 2);
         targetCtx.stroke();
 
         targetCtx.beginPath();
-        targetCtx.moveTo(147, 97);
-        targetCtx.lineTo(147, 186);
-        targetCtx.quadraticCurveTo(147, 216, 114, 216);
-        targetCtx.quadraticCurveTo(96, 216, 90, 204);
+        targetCtx.moveTo(186, 120);
+        targetCtx.lineTo(186, 234);
+        targetCtx.quadraticCurveTo(186, 272, 144, 272);
+        targetCtx.quadraticCurveTo(120, 272, 112, 256);
         targetCtx.stroke();
       } else {
-        targetCtx.font = 'bold 165px "Andika", Verdana, Arial, sans-serif';
+        targetCtx.font = 'bold 215px "Andika", Verdana, Arial, sans-serif';
         targetCtx.textAlign = 'center';
         targetCtx.textBaseline = 'middle';
         if (ekstraLebar > 0) {
           targetCtx.lineWidth = ekstraLebar;
-          targetCtx.strokeText(charTarget, 127, 134);
+          targetCtx.strokeText(charTarget, 160, 168);
         }
-        targetCtx.fillText(charTarget, 127, 134);
+        targetCtx.fillText(charTarget, 160, 168);
       }
       targetCtx.restore();
     }
@@ -1185,18 +1189,18 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       renderBentukHuruf(ctx, charTarget, '#E5DEC9', 0);
 
-      // Lapis 1: Zona toleransi presisi (menjaga celah antar-cabang huruf seperti F, E, dan C tetap bersih)
-      maskCtx.clearRect(0, 0, 254, 254);
-      renderBentukHuruf(maskCtx, charTarget, '#000000', 2);
+      // Lapis 1: Zona toleransi presisi
+      maskCtx.clearRect(0, 0, UKURAN_KANVAS, UKURAN_KANVAS);
+      renderBentukHuruf(maskCtx, charTarget, '#000000', 3);
 
-      // Lapis 2: Rangka inti huruf untuk mengecek kelengkapan bentuk dari ujung ke ujung
-      coreCtx.clearRect(0, 0, 254, 254);
+      // Lapis 2: Rangka inti huruf
+      coreCtx.clearRect(0, 0, UKURAN_KANVAS, UKURAN_KANVAS);
       renderBentukHuruf(coreCtx, charTarget, '#000000', 0);
     }
 
     function hapusKanvas() {
       batalkanTimerTracing();
-      strokeCtx.clearRect(0, 0, 254, 254);
+      strokeCtx.clearRect(0, 0, UKURAN_KANVAS, UKURAN_KANVAS);
       document.getElementById('feedbackTracing').innerText = '';
       gambarPanduanHuruf();
     }
@@ -1205,7 +1209,12 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
+      const skalaX = canvas.width / rect.width;
+      const skalaY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * skalaX,
+        y: (clientY - rect.top) * skalaY
+      };
     }
 
     function mulaiCoret(e) {
@@ -1215,13 +1224,13 @@
       sedangMenulis = true;
       const p = posisiSentuh(e);
 
-      ctx.lineWidth = 14;
+      ctx.lineWidth = 17;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#4A90E2';
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
 
-      strokeCtx.lineWidth = 18;
+      strokeCtx.lineWidth = 22;
       strokeCtx.lineCap = 'round';
       strokeCtx.strokeStyle = '#000000';
       strokeCtx.beginPath();
@@ -1286,8 +1295,8 @@
     canvas.addEventListener('touchend', berhentiCoret);
 
     function analisisCoretanSaatIni() {
-      const lebar = 254;
-      const tinggi = 254;
+      const lebar = UKURAN_KANVAS;
+      const tinggi = UKURAN_KANVAS;
       const maskData = maskCtx.getImageData(0, 0, lebar, tinggi).data;
       const coreData = coreCtx.getImageData(0, 0, lebar, tinggi).data;
       const userData = strokeCtx.getImageData(0, 0, lebar, tinggi).data;
@@ -1394,13 +1403,13 @@
       const minKelengkapan = 0.68;
       const minInti = 0.34;
       const batasPixelLuar = hurufLengkung
-        ? Math.max(300, Math.round(totalPixelUser * 0.19))
-        : Math.max(210, Math.round(totalPixelUser * 0.13));
+        ? Math.max(460, Math.round(totalPixelUser * 0.19))
+        : Math.max(320, Math.round(totalPixelUser * 0.13));
 
       const bebasGarisNyasar = akurasiDalamJalur >= minAkurasi && pixelLuarJalur <= batasPixelLuar;
 
       return {
-        cukupTinta: totalPixelUser >= 120,
+        cukupTinta: totalPixelUser >= 180,
         dalamJalur: bebasGarisNyasar,
         garisBerlebih: akurasiDalamJalur >= 0.72 && pixelLuarJalur > batasPixelLuar,
         lengkap: semuaZonaLengkap && rasioKelengkapan >= minKelengkapan && cakupanInti >= minInti
