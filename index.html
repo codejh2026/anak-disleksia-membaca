@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Anak Disleksia Membaca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-krem: #FAF6E9;
@@ -173,6 +176,7 @@
       border: 3px solid #D5CCB3;
       border-radius: 16px;
       padding: 16px 0;
+      font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
       font-size: 24px;
       font-weight: bold;
       cursor: pointer;
@@ -736,43 +740,73 @@
       document.getElementById('btnModeKecil').classList.toggle('aktif', bentukHurufAktif === 'kecil');
     }
 
+    function renderBentukHuruf(targetCtx, charTarget, warna, ekstraLebar) {
+      targetCtx.save();
+      targetCtx.strokeStyle = warna;
+      targetCtx.fillStyle = warna;
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+
+      const andikaSiap = document.fonts && document.fonts.check('bold 165px "Andika"');
+
+      if (!andikaSiap && charTarget === 'a') {
+        // Cadangan offline bentuk huruf 'a' tulis tangan sekolah
+        targetCtx.lineWidth = 22 + ekstraLebar;
+        targetCtx.beginPath();
+        targetCtx.ellipse(114, 134, 32, 34, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(146, 100);
+        targetCtx.lineTo(146, 168);
+        targetCtx.stroke();
+      } else if (!andikaSiap && charTarget === 'g') {
+        // Cadangan offline bentuk huruf 'g' tulis tangan sekolah
+        targetCtx.lineWidth = 22 + ekstraLebar;
+        targetCtx.beginPath();
+        targetCtx.ellipse(116, 128, 31, 31, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(147, 97);
+        targetCtx.lineTo(147, 186);
+        targetCtx.quadraticCurveTo(147, 216, 114, 216);
+        targetCtx.quadraticCurveTo(96, 216, 90, 204);
+        targetCtx.stroke();
+      } else {
+        targetCtx.font = 'bold 165px "Andika", Verdana, Arial, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        if (ekstraLebar > 0) {
+          targetCtx.lineWidth = ekstraLebar;
+          targetCtx.strokeText(charTarget, 127, 134);
+        }
+        targetCtx.fillText(charTarget, 127, 134);
+      }
+      targetCtx.restore();
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const tracingAktif = document.getElementById('screen-tracing').classList.contains('active');
+        if (tracingAktif && !sedangMenulis) {
+          hapusKanvas();
+        }
+      });
+    }
+
     function gambarPanduanHuruf() {
       const charTarget = karakterTargetSaatIni();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      renderBentukHuruf(ctx, charTarget, '#E5DEC9', 0);
 
-      ctx.save();
-      ctx.font = 'bold 165px Verdana, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#E5DEC9';
-      ctx.fillText(charTarget, 127, 134);
-      ctx.restore();
-
-      // Lapis 1: Zona toleransi jalur (lebih presisi agar coretan melenceng terdeteksi)
+      // Lapis 1: Zona toleransi ketat (hanya memberi kelonggaran 3 px di luar bayangan huruf)
       maskCtx.clearRect(0, 0, 254, 254);
-      maskCtx.save();
-      maskCtx.font = 'bold 165px Verdana, Arial, sans-serif';
-      maskCtx.textAlign = 'center';
-      maskCtx.textBaseline = 'middle';
-      maskCtx.fillStyle = '#000000';
-      maskCtx.lineWidth = 16;
-      maskCtx.strokeStyle = '#000000';
-      maskCtx.strokeText(charTarget, 127, 134);
-      maskCtx.fillText(charTarget, 127, 134);
-      maskCtx.restore();
+      renderBentukHuruf(maskCtx, charTarget, '#000000', 6);
 
       // Lapis 2: Rangka inti huruf untuk mengecek kelengkapan bentuk dari ujung ke ujung
       coreCtx.clearRect(0, 0, 254, 254);
-      coreCtx.save();
-      coreCtx.font = 'bold 165px Verdana, Arial, sans-serif';
-      coreCtx.textAlign = 'center';
-      coreCtx.textBaseline = 'middle';
-      coreCtx.fillStyle = '#000000';
-      coreCtx.lineWidth = 4;
-      coreCtx.strokeStyle = '#000000';
-      coreCtx.strokeText(charTarget, 127, 134);
-      coreCtx.fillText(charTarget, 127, 134);
-      coreCtx.restore();
+      renderBentukHuruf(coreCtx, charTarget, '#000000', 0);
     }
 
     function hapusKanvas() {
@@ -847,8 +881,8 @@
       let totalPixelInti = 0;
       let intiTertutup = 0;
 
-      // Kisi 18x18 px untuk memetakan kelengkapan seluruh bagian rangka huruf
-      const ukuranSel = 18;
+      // Kisi 14x14 px untuk memetakan kelengkapan seluruh bagian rangka huruf secara detail
+      const ukuranSel = 14;
       const jmlKolom = Math.ceil(lebar / ukuranSel);
       const jmlBaris = Math.ceil(tinggi / ukuranSel);
       const selRangka = new Uint8Array(jmlKolom * jmlBaris);
@@ -904,8 +938,8 @@
       const rasioKelengkapan = totalSelWajib > 0 ? (totalSelTerpenuhi / totalSelWajib) : 0;
       const cakupanInti = totalPixelInti > 0 ? (intiTertutup / totalPixelInti) : 0;
 
-      // 1. Cek jika coretan keluar jalur, arsiran acak, atau salah bentuk huruf
-      if (akurasiDalamJalur < 0.65) {
+      // 1. Cek jika coretan melebar keluar bayangan, arsiran acak, atau salah bentuk huruf
+      if (akurasiDalamJalur < 0.78) {
         batalkanTimerTracing();
         fb.style.color = '#D84315';
         fb.innerText = '🌱 Masih keluar garis! Yuk pelan-pelan ikuti bayangan huruf ' + charTarget;
@@ -919,7 +953,7 @@
       }
 
       // 2. Cek jika jalur sudah benar tetapi huruf belum ditulis sampai selesai
-      if (rasioKelengkapan < 0.70 || cakupanInti < 0.42) {
+      if (rasioKelengkapan < 0.78 || cakupanInti < 0.48) {
         batalkanTimerTracing();
         fb.style.color = '#E65100';
         fb.innerText = '✏️ Bagus! Lanjutkan menulis sampai seluruh garis huruf ' + charTarget + ' penuh ya';
