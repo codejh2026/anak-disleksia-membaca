@@ -3045,24 +3045,27 @@
       }
     }
 
-    function putarSapaanSambutan() {
-      sapaanAwalSudahDiputar = true;
+    function putarSapaanSambutan(dariGesturPengguna = false) {
+      if (!audioAktif) return;
+
       if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
         sfxPembukaSudahBunyi = true;
       }
 
       const inputEl = document.getElementById('inputNamaSiswa');
       const hasil = validasiNamaAnak(inputEl ? inputEl.value : '');
+      const teksSapaan = (hasil.status === 'valid')
+        ? ('Halo ' + hasil.nama + '! Selamat datang kembali di Sahabat Pintar Membaca. Ayo pilih kegiatan di bawah ini!')
+        : (hasil.status === 'tidak_valid')
+            ? 'Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!'
+            : 'Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!';
 
+      const jedaMs = dariGesturPengguna ? 60 : 320;
       setTimeout(() => {
-        if (hasil.status === 'valid') {
-          bicara('Halo ' + hasil.nama + '! Selamat datang kembali di Sahabat Pintar Membaca. Ayo pilih kegiatan di bawah ini!');
-        } else if (hasil.status === 'tidak_valid') {
-          bicara('Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!');
-        } else {
-          bicara('Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!');
-        }
-      }, 320);
+        if (!document.getElementById('screen-home')?.classList.contains('active')) return;
+        sapaanAwalSudahDiputar = true;
+        bicara(teksSapaan);
+      }, jedaMs);
     }
 
     const AVATAR_SISWA = ['🦁', '🐰', '🐼', '🦊', '🐨', '🐯', '🐸', '🐧'];
@@ -3371,26 +3374,23 @@
 
       // Coba putar SFX pembuka & sapaan hangat segera setelah halaman terbuka/refresh
       setTimeout(() => {
-        if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
-          sfxPembukaSudahBunyi = true;
-        }
-        if (!sapaanAwalSudahDiputar && document.getElementById('screen-home').classList.contains('active')) {
-          putarSapaanSambutan();
+        if (!sapaanAwalSudahDiputar && document.getElementById('screen-home')?.classList.contains('active')) {
+          putarSapaanSambutan(false);
         }
       }, 350);
 
-      // Pengaman jika browser HP menahan audio otomatis sebelum sentuhan pertama di layar
+      // Pengaman jika browser/GitHub Pages menahan audio otomatis sebelum sentuhan pertama di layar
       const picuSentuhanPertama = (e) => {
         document.removeEventListener('pointerdown', picuSentuhanPertama);
+        sudahAdaGesturPengguna = true;
         if (audioCtxSfx && audioCtxSfx.state === 'suspended') {
           audioCtxSfx.resume().catch(() => {});
         }
-        if (e.target && e.target.closest('button')) return;
         if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
           sfxPembukaSudahBunyi = true;
         }
-        if (document.getElementById('screen-home').classList.contains('active')) {
-          putarSapaanSambutan();
+        if (!sapaanAwalSudahDiputar && document.getElementById('screen-home')?.classList.contains('active')) {
+          putarSapaanSambutan(true);
         }
       };
       document.addEventListener('pointerdown', picuSentuhanPertama, { once: true });
