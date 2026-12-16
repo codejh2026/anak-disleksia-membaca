@@ -3680,6 +3680,8 @@
     }
 
     function cobaPutarAudioGithub(teksAsli, gender, tiketIni, selesaikan, onTidakTersedia) {
+      if (tiketIni !== idAntreanBicara) return;
+
       const kunciFile = petakanKunciAudioGithub(teksAsli);
       if (!kunciFile) {
         onTidakTersedia();
@@ -3695,21 +3697,25 @@
       }
 
       const audio = new Audio(urlMp3);
+      audio.preload = 'auto';
       pemutarAudioCloud = audio;
 
       audio.onended = () => {
         if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+        if (tiketIni !== idAntreanBicara) return;
         selesaikan();
       };
 
       audio.onerror = () => {
         if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
         daftarAudioGithubTidakAda.add(urlMp3);
+        if (tiketIni !== idAntreanBicara) return;
         onTidakTersedia();
       };
 
       audio.play().catch(() => {
         if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+        if (tiketIni !== idAntreanBicara) return;
         onTidakTersedia();
       });
     }
