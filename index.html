@@ -2624,10 +2624,13 @@
       </div>
 
       <div class="panduan-item" style="border-left-color: #2563EB; background: #F0F7FF;">
-        <strong>🎙️ Pilihan Gaya Suara Pembimbing (Tanpa Setting HP)</strong>
+        <strong>🎙️ Pilihan Suara Pembimbing (Tanpa Setting HP)</strong>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
-          <button type="button" id="btnModeSuaraAlami" class="btn-mode aktif" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('hybrid')">
-            🎙️ Suara Wanita Alami
+          <button type="button" id="btnModeSuaraWanita" class="btn-mode aktif" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('wanita')">
+            👩 Suara Wanita
+          </button>
+          <button type="button" id="btnModeSuaraPria" class="btn-mode" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('pria')">
+            👨 Suara Pria
           </button>
           <button type="button" id="btnModeSuaraLokal" class="btn-mode" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('lokal')">
             📱 Suara Perangkat
@@ -2637,7 +2640,7 @@
           </button>
         </div>
         <div id="statusModeSuaraTeks" style="font-size: 12.5px; color: #3A506B; margin-top: 6px;">
-          Aktif: Suara wanita lembut otomatis (beralih otomatis ke suara perangkat saat offline).
+          Aktif: Suara Wanita lembut (otomatis ke suara perangkat saat offline).
         </div>
       </div>
 
@@ -3633,27 +3636,127 @@
 
     let suaraIndonesiaTerpilih = null;
     let idAntreanBicara = 0;
-    let modeSuaraPilihan = localStorage.getItem('modeSuaraMembaca') || 'hybrid';
+    let modeSuaraPilihan = localStorage.getItem('modeSuaraMembaca') || 'wanita';
+    if (modeSuaraPilihan === 'hybrid') modeSuaraPilihan = 'wanita';
+    // Ganti URL dasar ini dengan URL GitHub Pages repository Bapak (akhiri dengan tanda '/')
+    const GITHUB_AUDIO_BASE_URL = 'https://codejh2026.github.io/anak-disleksia-membaca/audio/';
     const cacheAudioCloudTts = new Map();
+    const daftarAudioGithubTidakAda = new Set();
     let pemutarAudioCloud = null;
 
+    function petakanKunciAudioGithub(teksAsli) {
+      const bersih = String(teksAsli || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // 1. Pelafalan huruf tunggal: "Huruf bey" -> "huruf_b"
+      const petaEjaanKeHuruf = {
+        a: 'a', bey: 'b', cey: 'c', dey: 'd', ey: 'e', eef: 'f', gey: 'g',
+        ha: 'h', i: 'i', jey: 'j', ka: 'k', eel: 'l', eem: 'm', een: 'n',
+        o: 'o', pey: 'p', ki: 'q', eer: 'r', ees: 's', tey: 't', u: 'u',
+        vey: 'v', wey: 'w', eeks: 'x', yey: 'y', zet: 'z'
+      };
+      const mHuruf = bersih.match(/^huruf\s+([a-z]+)$/);
+      if (mHuruf && petaEjaanKeHuruf[mHuruf[1]]) {
+        return 'huruf_' + petaEjaanKeHuruf[mHuruf[1]];
+      }
+
+      // 2. Kosakata tunggal (1 kata, 2-12 huruf): "meja" -> "kata_meja"
+      if (/^[a-z]{2,12}$/.test(bersih)) {
+        return 'kata_' + bersih;
+      }
+
+      // 3. Kalimat tes suara di modal panduan
+      if (bersih.includes('suara kakak pembimbing')) {
+        return 'tes_suara';
+      }
+
+      return null;
+    }
+
+    function cobaPutarAudioGithub(teksAsli, gender, tiketIni, selesaikan, onTidakTersedia) {
+      const kunciFile = petakanKunciAudioGithub(teksAsli);
+      if (!kunciFile) {
+        onTidakTersedia();
+        return;
+      }
+
+      const urlMp3 = GITHUB_AUDIO_BASE_URL + 'wanita/' + kunciFile + '.mp3';
+      if (daftarAudioGithubTidakAda.has(urlMp3)) {
+        onTidakTersedia();
+        return;
+      }
+
+      if (gender === 'pria') {
+        fetch(urlMp3)
+          .then(r => {
+            if (!r.ok) throw new Error('404');
+            return r.blob();
+          })
+          .then(blob => new Promise((res, rej) => {
+            const reader = new FileReader();
+            reader.onloadend = () => res(reader.result);
+            reader.onerror = rej;
+            reader.readAsDataURL(blob);
+          }))
+          .then(dataUri => {
+            if (tiketIni !== idAntreanBicara) return;
+            putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, onTidakTersedia);
+          })
+          .catch(() => {
+            daftarAudioGithubTidakAda.add(urlMp3);
+            onTidakTersedia();
+          });
+        return;
+      }
+
+      const audio = new Audio(urlMp3);
+      pemutarAudioCloud = audio;
+
+      audio.onended = () => {
+        if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+        selesaikan();
+      };
+
+      audio.onerror = () => {
+        if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+        daftarAudioGithubTidakAda.add(urlMp3);
+        onTidakTersedia();
+      };
+
+      audio.play().catch(() => {
+        if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+        onTidakTersedia();
+      });
+    }
+
     function perbaruiTampilanPilihanSuara() {
-      const btnAlami = document.getElementById('btnModeSuaraAlami');
+      const btnWanita = document.getElementById('btnModeSuaraWanita');
+      const btnPria = document.getElementById('btnModeSuaraPria');
       const btnLokal = document.getElementById('btnModeSuaraLokal');
       const infoEl = document.getElementById('statusModeSuaraTeks');
-      const isHybrid = modeSuaraPilihan === 'hybrid';
-      if (btnAlami) btnAlami.classList.toggle('aktif', isHybrid);
-      if (btnLokal) btnLokal.classList.toggle('aktif', !isHybrid);
+
+      if (btnWanita) btnWanita.classList.toggle('aktif', modeSuaraPilihan === 'wanita');
+      if (btnPria) btnPria.classList.toggle('aktif', modeSuaraPilihan === 'pria');
+      if (btnLokal) btnLokal.classList.toggle('aktif', modeSuaraPilihan === 'lokal');
+
       if (infoEl) {
-        infoEl.innerText = isHybrid
-          ? 'Aktif: Suara wanita lembut otomatis (beralih otomatis ke suara perangkat saat offline).'
-          : 'Aktif: Suara bawaan perangkat (100% hemat data & bekerja tanpa internet).';
+        if (modeSuaraPilihan === 'wanita') {
+          infoEl.innerText = 'Aktif: Suara Wanita lembut (otomatis ke suara perangkat saat offline).';
+        } else if (modeSuaraPilihan === 'pria') {
+          infoEl.innerText = 'Aktif: Suara Pria ramah & jelas (otomatis ke suara perangkat saat offline).';
+        } else {
+          infoEl.innerText = 'Aktif: Suara bawaan perangkat (100% hemat data & bekerja tanpa internet).';
+        }
       }
     }
 
     function ubahModeSuara(mode) {
-      modeSuaraPilihan = (mode === 'lokal') ? 'lokal' : 'hybrid';
+      modeSuaraPilihan = (mode === 'pria' || mode === 'lokal') ? mode : 'wanita';
       localStorage.setItem('modeSuaraMembaca', modeSuaraPilihan);
+      muatSuaraIndonesia();
       perbaruiTampilanPilihanSuara();
       tesSuaraPanduan();
     }
@@ -3662,8 +3765,15 @@
       perbaruiTampilanPilihanSuara();
       const nama = ambilNamaValid();
       const sapaan = nama ? 'Halo ' + nama + '! ' : 'Halo! ';
-      bicara(sapaan + 'Suara pembimbing belajar sudah siap. Ayo kita membaca bersama-sama!');
+      const peran = modeSuaraPilihan === 'pria'
+        ? 'Suara kakak pembimbing pria sudah siap menemanimu belajar!'
+        : (modeSuaraPilihan === 'wanita'
+            ? 'Suara kakak pembimbing wanita sudah siap menemanimu belajar!'
+            : 'Suara perangkat sudah siap menemanimu belajar!');
+      bicara(sapaan + peran);
     }
+
+    let sumberBufferPriaAktif = null;
 
     function hentikanAudioCloudAktif() {
       if (pemutarAudioCloud) {
@@ -3673,9 +3783,78 @@
         } catch (e) {}
         pemutarAudioCloud = null;
       }
+      if (sumberBufferPriaAktif) {
+        try {
+          sumberBufferPriaAktif.onended = null;
+          sumberBufferPriaAktif.stop();
+        } catch (e) {}
+        sumberBufferPriaAktif = null;
+      }
     }
 
-    function skorKualitasSuaraId(v) {
+    function putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, fallbackFn) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        fallbackFn();
+        return;
+      }
+
+      try {
+        if (!audioCtxSfx) {
+          audioCtxSfx = new AudioCtx();
+        }
+        if (audioCtxSfx.state === 'suspended') {
+          audioCtxSfx.resume().catch(() => {});
+        }
+
+        const base64 = dataUri.split(',')[1];
+        const biner = atob(base64);
+        const len = biner.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = biner.charCodeAt(i);
+        }
+
+        audioCtxSfx.decodeAudioData(bytes.buffer.slice(0), (audioBuffer) => {
+          if (tiketIni !== idAntreanBicara) return;
+
+          const source = audioCtxSfx.createBufferSource();
+          source.buffer = audioBuffer;
+          // Turunkan nada -460 cents (~4,6 semitone) menjadi suara bariton pria dewasa
+          source.detune.value = -460;
+          // Kompensasi sedikit kecepatan agar ritme bicara tetap nyaman & tidak terasa lambat
+          source.playbackRate.value = 1.12;
+
+          // Tambahkan filter kehangatan vokal pria (low-shelf boost + peredam desis tinggi)
+          const lowShelf = audioCtxSfx.createBiquadFilter();
+          lowShelf.type = 'lowshelf';
+          lowShelf.frequency.value = 240;
+          lowShelf.gain.value = 5.5;
+
+          const highShelf = audioCtxSfx.createBiquadFilter();
+          highShelf.type = 'highshelf';
+          highShelf.frequency.value = 3400;
+          highShelf.gain.value = -4.0;
+
+          source.connect(lowShelf);
+          lowShelf.connect(highShelf);
+          highShelf.connect(audioCtxSfx.destination);
+
+          sumberBufferPriaAktif = source;
+          source.onended = () => {
+            if (sumberBufferPriaAktif === source) sumberBufferPriaAktif = null;
+            selesaikan();
+          };
+          source.start(0);
+        }, () => {
+          fallbackFn();
+        });
+      } catch (e) {
+        fallbackFn();
+      }
+    }
+
+    function skorKualitasSuaraId(v, targetGender) {
       const nama = (v.name || '').toLowerCase();
       let skor = 0;
       if (/^id[-_]ID$/i.test(v.lang)) skor += 20;
@@ -3683,11 +3862,19 @@
 
       if (nama.includes('natural')) skor += 50;
       if (nama.includes('neural') || nama.includes('wavenet')) skor += 45;
-      if (nama.includes('gadis')) skor += 40;
       if (nama.includes('google') && nama.includes('indonesia')) skor += 35;
       if (nama.includes('online')) skor += 20;
       if (!v.localService) skor += 15;
-      if (nama.includes('female') || nama.includes('wanita') || nama.includes('perempuan')) skor += 10;
+
+      const isPria = nama.includes('ardi') || nama.includes('male') || nama.includes('pria') || nama.includes('laki');
+      const isWanita = nama.includes('gadis') || nama.includes('female') || nama.includes('wanita') || nama.includes('perempuan');
+
+      if (targetGender === 'pria') {
+        if (isPria) skor += 60;
+        if (isWanita) skor -= 25;
+      } else {
+        if (isWanita) skor += 40;
+      }
       return skor;
     }
 
@@ -3699,7 +3886,8 @@
       const kandidatId = daftar.filter(v => /^id/i.test(v.lang));
       if (kandidatId.length === 0) return null;
 
-      kandidatId.sort((a, b) => skorKualitasSuaraId(b) - skorKualitasSuaraId(a));
+      const targetGender = (modeSuaraPilihan === 'pria') ? 'pria' : 'wanita';
+      kandidatId.sort((a, b) => skorKualitasSuaraId(b, targetGender) - skorKualitasSuaraId(a, targetGender));
       suaraIndonesiaTerpilih = kandidatId[0];
       return suaraIndonesiaTerpilih;
     }
@@ -3746,7 +3934,7 @@
       setTimeout(() => {
         if (tiketIni !== idAntreanBicara) return;
         const ucapan = new SpeechSynthesisUtterance(teksTegas);
-        const voiceId = suaraIndonesiaTerpilih || muatSuaraIndonesia();
+        const voiceId = muatSuaraIndonesia() || suaraIndonesiaTerpilih;
         if (voiceId) {
           ucapan.voice = voiceId;
           ucapan.lang = voiceId.lang;
@@ -3756,7 +3944,15 @@
         ucapan.volume = 1.0;
         const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
         ucapan.rate = Math.min(1.02, rateDasar);
-        ucapan.pitch = cfg.pitch || 1.07;
+
+        if (modeSuaraPilihan === 'pria') {
+          const namaVoice = (voiceId && voiceId.name ? voiceId.name : '').toLowerCase();
+          const sudahVoicePria = namaVoice.includes('ardi') || namaVoice.includes('male') || namaVoice.includes('pria');
+          ucapan.pitch = sudahVoicePria ? 0.96 : 0.68;
+        } else {
+          ucapan.pitch = cfg.pitch || 1.07;
+        }
+
         ucapan.onend = selesaikan;
         ucapan.onerror = selesaikan;
         try {
@@ -3767,9 +3963,11 @@
       }, 45);
     }
 
-    function ambilDataAudioCloud(teksBersih) {
-      if (cacheAudioCloudTts.has(teksBersih)) {
-        return Promise.resolve(cacheAudioCloudTts.get(teksBersih));
+    function ambilDataAudioCloud(teksBersih, gender) {
+      const tipeGender = (gender === 'pria') ? 'pria' : 'wanita';
+      const kunciMemori = tipeGender + '|' + teksBersih;
+      if (cacheAudioCloudTts.has(kunciMemori)) {
+        return Promise.resolve(cacheAudioCloudTts.get(kunciMemori));
       }
       const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
       const janjiAmbil = sedangDiGas
@@ -3777,10 +3975,10 @@
             google.script.run
               .withSuccessHandler(res => resolve(res))
               .withFailureHandler(() => resolve(null))
-              .ambilAudioTts(teksBersih);
+              .ambilAudioTts(teksBersih, tipeGender);
           })
         : (GAS_API_URL.startsWith('https://')
-            ? fetch(GAS_API_URL + '?tts=' + encodeURIComponent(teksBersih))
+            ? fetch(GAS_API_URL + '?tts=' + encodeURIComponent(teksBersih) + '&gender=' + tipeGender)
                 .then(r => r.json())
                 .catch(() => null)
             : Promise.resolve(null));
@@ -3788,11 +3986,11 @@
       return janjiAmbil.then(res => {
         if (res && res.status === 'sukses' && res.audioBase64) {
           const dataUri = 'data:audio/mpeg;base64,' + res.audioBase64;
-          if (cacheAudioCloudTts.size > 120) {
+          if (cacheAudioCloudTts.size > 140) {
             const kunciPertama = cacheAudioCloudTts.keys().next().value;
             cacheAudioCloudTts.delete(kunciPertama);
           }
-          cacheAudioCloudTts.set(teksBersih, dataUri);
+          cacheAudioCloudTts.set(kunciMemori, dataUri);
           return dataUri;
         }
         return null;
@@ -3826,27 +4024,46 @@
       setTimeout(selesaikan, batasAman);
 
       const teksRingkasCloud = teksTegas.replace(/\s+/g, ' ').trim();
-      const bisaCloud = (modeSuaraPilihan === 'hybrid') && navigator.onLine && teksRingkasCloud.length <= 190;
+      const isModeCloud = (modeSuaraPilihan === 'wanita' || modeSuaraPilihan === 'pria');
+      const genderSaatIni = (modeSuaraPilihan === 'pria') ? 'pria' : 'wanita';
 
-      if (!bisaCloud) {
-        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
-        return;
-      }
+      const lanjutKeHybridCloudAtauLokal = () => {
+        if (tiketIni !== idAntreanBicara || sudahSelesai) return;
 
+        const bisaCloud = isModeCloud && navigator.onLine && teksRingkasCloud.length <= 190;
+        if (!bisaCloud) {
+          bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+          return;
+        }
       let sudahFallbackLokal = false;
-      // Jika jaringan lambat > 1,35 detik, langsung alihkan ke suara perangkat agar anak tidak menunggu
       const timerBatasTungguCloud = setTimeout(() => {
         if (tiketIni !== idAntreanBicara || sudahSelesai) return;
         sudahFallbackLokal = true;
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
       }, 1350);
 
-      ambilDataAudioCloud(teksRingkasCloud).then(dataUri => {
+      ambilDataAudioCloud(teksRingkasCloud, genderSaatIni).then(dataUri => {
         clearTimeout(timerBatasTungguCloud);
         if (tiketIni !== idAntreanBicara || sudahSelesai || sudahFallbackLokal) return;
 
         if (!dataUri) {
           bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+          return;
+        }
+
+        if (genderSaatIni === 'pria') {
+          // Cek terlebih dahulu apakah browser/perangkat memiliki suara pria Indonesia asli (misal Microsoft Ardi)
+          const voicePriaAsli = (window.speechSynthesis && window.speechSynthesis.getVoices() || [])
+            .find(v => /^id/i.test(v.lang) && /ardi|male|pria|laki/i.test(v.name || ''));
+          if (voicePriaAsli) {
+            bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+            return;
+          }
+
+          // Jika tidak ada voice pria asli di perangkat, ubah pitch audio cloud ke frekuensi suara pria via Web Audio DSP
+          putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, () => {
+            bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+          });
           return;
         }
 
@@ -3865,6 +4082,13 @@
           bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
         });
       });
+      };
+
+      if (isModeCloud) {
+        cobaPutarAudioGithub(teks, genderSaatIni, tiketIni, selesaikan, lanjutKeHybridCloudAtauLokal);
+      } else {
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+      }
     }
 
     function toggleAudio() {
