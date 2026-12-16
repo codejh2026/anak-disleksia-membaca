@@ -366,8 +366,24 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
     }
 
-    #screen-game .slot-jawaban {
+    @keyframes getarSlotSalah {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .slot-jawaban {
       margin: 14px 0 12px;
+    }
+
+    .slot.slot-salah-reset {
+      border-style: solid;
+      border-color: #E76F51;
+      background-color: #FFF1EE;
+      color: #C62828;
+      animation: getarSlotSalah 0.42s ease-in-out;
     }
 
     #screen-game .pilihan-wrap {
@@ -999,7 +1015,7 @@
       animation: goyangHurufAktif 0.85s infinite ease-in-out;
     }
 
-    ..btn-opsi-mirip.sorot-blok-suara {
+    .btn-opsi-mirip.sorot-blok-suara {
       background: #FFF3CD !important;
       border-color: #F4A261 !important;
       animation: goyangHurufAktif 0.85s infinite ease-in-out;
@@ -2683,6 +2699,15 @@
       });
     }
 
+    var timerResetSlotGame = null;
+
+    function hentikanTimerResetSlotGame() {
+      if (timerResetSlotGame) {
+        clearTimeout(timerResetSlotGame);
+        timerResetSlotGame = null;
+      }
+    }
+
     function batalkanTimerGame() {
       if (timerAutoLanjutGame) {
         clearTimeout(timerAutoLanjutGame);
@@ -2693,6 +2718,7 @@
         timerCekSusun = null;
       }
       sedangMenungguCekGame = false;
+      hentikanTimerResetSlotGame();
       hentikanTimerDiamSusunKata();
       hentikanSorotanSusunKata();
     }
@@ -3058,10 +3084,13 @@
       // Pengaman jika browser HP menahan audio otomatis sebelum sentuhan pertama di layar
       const picuSentuhanPertama = (e) => {
         document.removeEventListener('pointerdown', picuSentuhanPertama);
+        if (audioCtxSfx && audioCtxSfx.state === 'suspended') {
+          audioCtxSfx.resume().catch(() => {});
+        }
+        if (e.target && e.target.closest('button')) return;
         if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
           sfxPembukaSudahBunyi = true;
         }
-        if (e.target && e.target.closest('button')) return;
         if (document.getElementById('screen-home').classList.contains('active')) {
           putarSapaanSambutan();
         }
@@ -3309,6 +3338,25 @@
       }).catch(() => {});
     }
 
+    let suaraIndonesiaTerpilih = null;
+    let idAntreanBicara = 0;
+
+    function muatSuaraIndonesia() {
+      if (!('speechSynthesis' in window)) return null;
+      const daftar = window.speechSynthesis.getVoices() || [];
+      if (daftar.length === 0) return null;
+      suaraIndonesiaTerpilih =
+        daftar.find(v => /^id[-_]ID$/i.test(v.lang)) ||
+        daftar.find(v => /^id/i.test(v.lang)) ||
+        null;
+      return suaraIndonesiaTerpilih;
+    }
+
+    if ('speechSynthesis' in window) {
+      muatSuaraIndonesia();
+      window.speechSynthesis.onvoiceschanged = muatSuaraIndonesia;
+    }
+
     function bicara(teks, onSelesai, opsiSuara) {
       const cfg = opsiSuara || {};
       if (!audioAktif || !('speechSynthesis' in window)) {
@@ -3337,12 +3385,7 @@
         .replace(/\bhuruf\s+[eè]r\b/gi, 'huruf eer')
         .replace(/\bhuruf\s+[eè]s\b/gi, 'huruf ees');
 
-      window.speechSynthesis.cancel();
-      const ucapan = new SpeechSynthesisUtterance(teksTegas);
-      ucapan.lang = 'id-ID';
-      ucapan.rate = cfg.rate || 0.85;
-      ucapan.pitch = cfg.pitch || 1.05;
-
+      const tiketIni = ++idAntreanBicara;
       let sudahSelesai = false;
       const selesaikan = () => {
         if (sudahSelesai) return;
@@ -3350,9 +3393,38 @@
         if (typeof onSelesai === 'function') onSelesai();
       };
 
-      ucapan.onend = selesaikan;
-      ucapan.onerror = selesaikan;
-      window.speechSynthesis.speak(ucapan);
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      // Beri jeda mikro 45ms setelah cancel() agar engine TTS Android tidak membisu
+      setTimeout(() => {
+        if (tiketIni !== idAntreanBicara) return;
+
+        const ucapan = new SpeechSynthesisUtterance(teksTegas);
+        const voiceId = suaraIndonesiaTerpilih || muatSuaraIndonesia();
+        if (voiceId) {
+          ucapan.voice = voiceId;
+          ucapan.lang = voiceId.lang;
+        } else {
+          ucapan.lang = 'id-ID';
+        }
+        ucapan.volume = 1.0;
+        ucapan.rate = cfg.rate || 0.88;
+        ucapan.pitch = cfg.pitch || 1.05;
+
+        ucapan.onend = selesaikan;
+        ucapan.onerror = selesaikan;
+
+        try {
+          window.speechSynthesis.speak(ucapan);
+        } catch (e) {
+          selesaikan();
+        }
+      }, 45);
 
       // Pengaman dinamis berdasarkan panjang kalimat agar penjelasan panjang tidak terpotong
       const batasAman = Math.max(6000, teks.length * 95 + 1500);
@@ -3362,6 +3434,12 @@
     function toggleAudio() {
       audioAktif = !audioAktif;
       document.getElementById('btnAudio').innerText = audioAktif ? '🔊 ON' : '🔇 OFF';
+      if (!audioAktif && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      } else if (audioAktif) {
+        mainkanSfx('klik');
+        bicara('Suara aktif');
+      }
     }
 
     let audioCtxSfx = null;
@@ -3377,10 +3455,6 @@
         }
         if (audioCtxSfx.state === 'suspended') {
           audioCtxSfx.resume().catch(() => {});
-        }
-        // Jika browser HP masih mengunci audio sebelum sentuhan pertama
-        if (audioCtxSfx.state !== 'running') {
-          return false;
         }
 
         const now = audioCtxSfx.currentTime;
@@ -5007,9 +5081,10 @@
           timerVisualSalahMirip = null;
           bersihkanVisualOpsiMirip();
           if (document.getElementById('screen-huruf-mirip').classList.contains('active')) {
+            fb.innerText = '';
             setFokusLangkahMirip('pilih');
           }
-        }, 1250);
+        }, 1850);
 
         mainkanSfx('salah');
         const dataSalah = pasangan[pilihanSisi];
@@ -5516,15 +5591,41 @@
       });
     }
 
+    function resetSemuaSlotGame() {
+      hentikanTimerResetSlotGame();
+      for (let i = 0; i < jawabanUser.length; i++) {
+        jawabanUser[i] = '';
+        const slotEl = document.getElementById('slot-' + i);
+        if (slotEl) {
+          slotEl.innerText = '?';
+          slotEl.classList.remove('terisi', 'slot-salah-reset');
+        }
+      }
+      const fb = document.getElementById('feedbackGame');
+      if (fb) fb.innerText = '';
+      const voiceBox = document.getElementById('voiceBoxGame');
+      if (voiceBox) voiceBox.style.display = 'none';
+      const pilihanWrap = document.getElementById('pilihanGame');
+      if (pilihanWrap) pilihanWrap.style.display = '';
+      aturFokusHeroGame('hero');
+    }
+
     function resetSlot(idx) {
+      hentikanTimerResetSlotGame();
       jawabanUser[idx] = '';
       const slotEl = document.getElementById('slot-' + idx);
-      slotEl.innerText = '?';
-      slotEl.classList.remove('terisi');
+      if (slotEl) {
+        slotEl.innerText = '?';
+        slotEl.classList.remove('terisi', 'slot-salah-reset');
+      }
       document.getElementById('feedbackGame').innerText = '';
       document.getElementById('voiceBoxGame').style.display = 'none';
       const pilihanWrap = document.getElementById('pilihanGame');
       if (pilihanWrap) pilihanWrap.style.display = '';
+      if (!jawabanUser.some(val => val !== '')) {
+        aturFokusHeroGame('hero');
+      }
+      jadwalkanPengingatDiamSusunKata(11500);
     }
 
     function cekJawabanGame() {
@@ -5533,9 +5634,15 @@
       const benar = jawabanUser.every((val, i) => val === soal.suku[i]);
 
       if (benar) {
+        hentikanTimerResetSlotGame();
+        hentikanTimerDiamSusunKata();
+        hentikanSorotanSusunKata();
+        mainkanSfx('benar');
+        const pujianSusun = buatPujianPersonal('susun', soal.kata);
         fb.style.color = '#2E7D32';
-        fb.innerText = '🌟 Luar Biasa! Ini kata: ' + soal.kata;
-        bicara('Luar biasa! Ini kata ' + soal.kata + '. Sekarang tekan tombol mikrofon dan ucapkan ' + soal.kata);
+        fb.innerText = pujianSusun.teks;
+        aturFokusHeroGame('hero');
+        bicara(pujianSusun.suara + ' Sekarang tekan tombol mikrofon dan ucapkan ' + soal.kata);
 
         const pilihanWrap = document.getElementById('pilihanGame');
         if (pilihanWrap) pilihanWrap.style.display = 'none';
@@ -5546,10 +5653,34 @@
         btnMic.classList.add('siap-tekan');
         catatKeServer('Bermain Susun Kata', soal.kata, 'Berhasil Susun');
       } else {
+        hentikanTimerResetSlotGame();
+        hentikanTimerDiamSusunKata();
         mainkanSfx('salah');
+
+        for (let i = 0; i < jawabanUser.length; i++) {
+          const slotEl = document.getElementById('slot-' + i);
+          if (slotEl) {
+            slotEl.classList.remove('slot-salah-reset');
+            void slotEl.offsetWidth;
+            slotEl.classList.add('slot-salah-reset');
+          }
+        }
+
         fb.style.color = '#D84315';
-        fb.innerText = 'Belum tepat, sentuh kotak untuk mengulang ya';
-        bicara('Coba lagi ya');
+        fb.innerText = '🌱 Belum tepat, yuk susun ulang pelan-pelan ya!';
+        bicara('Belum tepat, tidak apa-apa. Yuk kita susun ulang pelan-pelan ya!');
+        catatKeServer('Bermain Susun Kata', soal.kata, 'Belum Tepat (' + jawabanUser.join('-') + ')');
+
+        const indeksSoalSaatIni = idxGame;
+        timerResetSlotGame = setTimeout(() => {
+          timerResetSlotGame = null;
+          if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+          if (idxGame !== indeksSoalSaatIni || sedangMenungguCekGame) return;
+
+          resetSemuaSlotGame();
+          mulaiEstafetTombolSusunKata();
+          jadwalkanPengingatDiamSusunKata(11500);
+        }, 1450);
       }
     }
 
@@ -5594,6 +5725,8 @@
       btnMic.classList.add('sedang-rekam');
       btnMic.innerText = '🎙️';
 
+      const indeksSoalSaatIni = idxGame;
+
       directRec.onresult = function(event) {
         let cocok = false;
         let ucapan = '';
@@ -5616,8 +5749,16 @@
           mainkanSfx('salah');
           hasilEl.style.color = '#D84315';
           hasilEl.innerText = '🌱 Terdengar "' + ucapan + '". Coba lagi yuk!';
-          bicara('Coba lagi yuk');
+          bicara('Terdengar ' + ucapan + '. Yuk tekan mikrofon dan ucapkan ' + targetKata + ' lagi!');
           catatKeServer('Ucapkan Kata (Voice)', targetKata, 'Coba Lagi (' + ucapan + ')');
+
+          setTimeout(() => {
+            if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+            if (idxGame !== indeksSoalSaatIni) return;
+            if ((hasilEl.innerText || '').includes('Terdengar')) {
+              hasilEl.innerText = '';
+            }
+          }, 2600);
         }
       };
 
@@ -5632,6 +5773,13 @@
           document.getElementById('fallbackMandiriBox').style.display = 'block';
         } else {
           bicara('Coba lagi yuk');
+          setTimeout(() => {
+            if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+            if (idxGame !== indeksSoalSaatIni) return;
+            if ((hasilEl.innerText || '').includes('Suara belum jelas')) {
+              hasilEl.innerText = '';
+            }
+          }, 2400);
         }
       };
 
