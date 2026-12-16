@@ -267,9 +267,9 @@
       background: var(--kartu);
       border: 3px solid #D5CCB3;
       border-radius: 24px;
-      padding: 22px 16px;
+      padding: 18px 16px 20px;
       width: 100%;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .badge-kategori {
@@ -284,21 +284,73 @@
     }
 
     .emoji-besar {
-      font-size: 120px;
+      font-size: 124px;
       line-height: 1;
-      height: 144px;
+      height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 4px auto 12px;
+      margin: 2px auto 10px;
     }
 
     .emoji-besar svg,
     .emoji-besar img {
-      width: 136px;
-      height: 136px;
+      width: 142px;
+      height: 142px;
       object-fit: contain;
       display: block;
+    }
+
+    /* Panggung Hero Visual Fokus pada Permainan Susun Kata (#screen-game) */
+    @keyframes heroZoomMuncul {
+      0% { opacity: 0.35; transform: scale(0.76); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes heroMengapungLembut {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.055) translateY(-5px); }
+    }
+
+    #screen-game .emoji-besar {
+      width: 174px;
+      height: 164px;
+      font-size: 136px;
+      background: radial-gradient(circle, #FFFDF7 55%, #F5EFE0 100%);
+      border: 2.5px solid #E6DEC8;
+      border-radius: 26px;
+      box-shadow: 0 8px 18px rgba(127, 79, 36, 0.09);
+      margin: 0 auto 12px;
+      transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.32s ease, opacity 0.25s ease;
+    }
+
+    #screen-game .emoji-besar svg,
+    #screen-game .emoji-besar img {
+      width: 152px;
+      height: 152px;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.12));
+    }
+
+    #screen-game .emoji-besar.hero-fokus-aktif {
+      animation: heroZoomMuncul 0.45s ease-out, heroMengapungLembut 2.6s 0.45s infinite ease-in-out;
+      border-color: #F4A261;
+      box-shadow: 0 0 0 5px rgba(244, 162, 97, 0.22), 0 10px 22px rgba(127, 79, 36, 0.14);
+    }
+
+    #screen-game .emoji-besar.hero-mode-jawab {
+      animation: none;
+      transform: scale(0.93);
+      border-color: #D5CCB3;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    #screen-game .slot-jawaban {
+      margin: 14px 0 12px;
+    }
+
+    #screen-game .pilihan-wrap {
+      margin-top: 10px;
     }
 
     .suku-kata-wrap {
@@ -612,6 +664,700 @@
       box-shadow: 0 6px 0 #B91C1C;
       animation: denyutMicRekam 0.95s infinite ease-in-out;
     }
+
+    /* Profil Siswa Sekali Sentuh */
+    .profil-wrap {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .profil-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #5A6B7C;
+      margin-bottom: 8px;
+    }
+
+    .profil-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip-profil {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 2px solid #D5CCB3;
+      background: var(--kartu);
+      color: var(--teks-utama);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-profil:active {
+      transform: translateY(2px);
+    }
+
+    .chip-profil.aktif {
+      background: #E3F2FD;
+      border-color: var(--biru-lembut);
+      color: #0D47A1;
+    }
+
+    .chip-profil.tambah {
+      background: #F3EFE2;
+      border-style: dashed;
+      color: #455A64;
+    }
+
+    /* Modal Panduan Pendamping */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.aktif {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--kartu);
+      border: 3px solid #D5CCB3;
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      user-select: text;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #E6DEC8;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 19px;
+      margin: 0;
+      color: var(--teks-utama);
+    }
+
+    .panduan-item {
+      background: #FAF6E9;
+      border-left: 4px solid var(--biru-lembut);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .panduan-item strong {
+      display: block;
+      color: #1565C0;
+      margin-bottom: 2px;
+    }
+
+    /* Sub-Modul Huruf Mirip (Mirror-Letter Discrimination) */
+    .pasangan-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .kartu-banding-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .kartu-huruf-mirip {
+      background: var(--kartu);
+      border: 3px solid #D5CCB3;
+      border-radius: 22px;
+      padding: 16px 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .kartu-huruf-mirip:active {
+      transform: scale(0.97);
+    }
+
+    .kartu-huruf-mirip.kiri {
+      border-color: #64B5F6;
+      background: #F4F9FF;
+    }
+
+    .kartu-huruf-mirip.kanan {
+      border-color: #F48FB1;
+      background: #FFF6F9;
+    }
+
+    .huruf-besar-banding {
+      font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
+      font-size: 76px;
+      font-weight: bold;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .jangkar-visual {
+      font-size: 13px;
+      font-weight: bold;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      line-height: 1.4;
+    }
+
+    .kuis-mirip-box {
+      width: 100%;
+      background: var(--kartu);
+      border: 3px solid #D5CCB3;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .opsi-mirip-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .btn-opsi-mirip {
+      font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
+      font-size: 56px;
+      font-weight: bold;
+      padding: 14px 0;
+      border-radius: 20px;
+      border: 3px solid var(--biru-lembut);
+      background: #FFFDF7;
+      color: var(--teks-utama);
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    }
+
+    .btn-opsi-mirip:active {
+      transform: translateY(3px);
+    }
+
+    /* Tombol Bantuan Tanda Tanya (?) */
+    .header-aksi-judul {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .btn-tanya-panduan {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #F4A261;
+      background: #FFF3CD;
+      color: #B45309;
+      font-size: 22px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(244, 162, 97, 0.45);
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-tanya-panduan:active {
+      transform: scale(0.92);
+    }
+
+    .btn-tanya-panduan.aktif-bicara {
+      background: #F4A261;
+      color: white;
+      animation: denyutSorotBlok 0.9s infinite ease-in-out;
+    }
+
+    /* Animasi Sorotan Blok/Huruf saat Dijelaskan Suara */
+    @keyframes denyutSorotBlok {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(244, 162, 97, 0.7);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 12px rgba(244, 162, 97, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(244, 162, 97, 0);
+      }
+    }
+
+    @keyframes goyangHurufAktif {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.14) rotate(-4deg); }
+      75% { transform: scale(1.14) rotate(4deg); }
+    }
+
+    .sorot-blok-suara {
+      border-color: #F4A261 !important;
+      background: #FFFDF2 !important;
+      animation: denyutSorotBlok 1s infinite ease-in-out;
+      position: relative;
+      z-index: 5;
+    }
+
+    .sorot-blok-suara .huruf-besar-banding {
+      animation: goyangHurufAktif 0.85s infinite ease-in-out;
+    }
+
+    ..btn-opsi-mirip.sorot-blok-suara {
+      background: #FFF3CD !important;
+      border-color: #F4A261 !important;
+      animation: goyangHurufAktif 0.85s infinite ease-in-out;
+    }
+
+    /* Estafet Perhatian 1: Tombol Dengar Soal menjadi pusat fokus */
+    @keyframes denyutDengarSoal {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.65);
+      }
+      50% {
+        transform: scale(1.09);
+        box-shadow: 0 0 0 14px rgba(74, 144, 226, 0);
+      }
+    }
+
+    #btnDengarSoalMirip.siap-dengar-soal {
+      background: #DBEAFE !important;
+      border-color: #2563EB !important;
+      color: #1E3A8A !important;
+      animation: denyutDengarSoal 1.2s infinite ease-in-out;
+    }
+
+    /* Estafet Perhatian 2: Simulasi memilih kotak b dan d secara bergantian */
+    @keyframes simulasiSentuhOpsi {
+      0%, 100% {
+        transform: scale(1);
+        border-color: var(--biru-lembut);
+        background: #FFFDF7;
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+      }
+      35% {
+        transform: scale(1.07);
+        border-color: #F4A261;
+        background: #FFF8E7;
+        box-shadow: 0 8px 18px rgba(244, 162, 97, 0.38);
+      }
+      70% {
+        transform: scale(1);
+        border-color: var(--biru-lembut);
+        background: #FFFDF7;
+      }
+    }
+
+    .btn-opsi-mirip.simulasi-pilih-kiri {
+      animation: simulasiSentuhOpsi 1.6s infinite ease-in-out;
+    }
+
+    .btn-opsi-mirip.simulasi-pilih-kanan {
+      animation: simulasiSentuhOpsi 1.6s infinite ease-in-out 0.8s;
+    }
+
+    /* Visualisasi Umpan Balik Jawaban Benar & Salah pada Huruf yang Disentuh */
+    @keyframes animasiJawabanBenar {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.13); }
+      65% { transform: scale(1.05); }
+      100% { transform: scale(1.08); }
+    }
+
+    @keyframes animasiJawabanSalah {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+
+    .btn-opsi-mirip.jawaban-benar-visual {
+      background: #D8F3DC !important;
+      border-color: #2E7D32 !important;
+      color: #1B4332 !important;
+      box-shadow: 0 0 0 6px rgba(82, 183, 136, 0.35), 0 6px 0 #2E7D32 !important;
+      animation: animasiJawabanBenar 0.55s ease forwards;
+      z-index: 4;
+    }
+
+    .btn-opsi-mirip.jawaban-redup-visual {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
+    .btn-opsi-mirip.jawaban-salah-visual {
+      background: #FFE4E6 !important;
+      border-color: #E11D48 !important;
+      color: #9F1239 !important;
+      box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.22), 0 4px 0 #E11D48 !important;
+      animation: animasiJawabanSalah 0.55s ease;
+    }
+
+    /* Status tombol navigasi nonaktif di halaman terakhir */
+    .btn-simbol:disabled,
+    .btn-simbol.nonaktif {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(45%);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Perayaan Meriah Seluruh Layar Saat Lolos Sesi Huruf Mirip */
+    .perayaan-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(25, 38, 56, 0.62);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+    }
+
+    .perayaan-overlay.aktif {
+      display: flex;
+      animation: fadeInPerayaan 0.35s ease;
+    }
+
+    @keyframes fadeInPerayaan {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .konfeti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .partikel-konfeti {
+      position: absolute;
+      top: -12%;
+      border-radius: 4px;
+      opacity: 0.95;
+      animation: jatuhKonfeti linear forwards;
+    }
+
+    @keyframes jatuhKonfeti {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(115vh) rotate(720deg) scale(0.85);
+        opacity: 0;
+      }
+    }
+
+    .kartu-selamat-mirip {
+      position: relative;
+      z-index: 2;
+      background: #FFFDF7;
+      border: 4px solid #52B788;
+      border-radius: 28px;
+      padding: 26px 20px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      animation: munculKartuSelamat 0.5s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @keyframes munculKartuSelamat {
+      0% { transform: scale(0.65); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .piala-perayaan {
+      font-size: 74px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: goyangPiala 1.4s infinite ease-in-out;
+    }
+
+    @keyframes goyangPiala {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(6deg) scale(1.1); }
+    }
+
+    .lencana-pasangan-wrap {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .lencana-pasangan {
+      background: #D8F3DC;
+      border: 2px solid #52B788;
+      color: #1B4332;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    /* Animasi petunjuk pilihan bergantian pada tombol akhir sesi */
+    @keyframes denyutPilihanAkhir {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+      }
+      45% {
+        transform: scale(1.06) translateY(-3px);
+        box-shadow: 0 0 0 6px rgba(82, 183, 136, 0.28), 0 8px 16px rgba(0, 0, 0, 0.16);
+      }
+    }
+
+    .pilihan-akhir-kiri {
+      animation: denyutPilihanAkhir 2.2s infinite ease-in-out;
+      animation-delay: 0.4s;
+    }
+
+    .pilihan-akhir-kanan {
+      animation: denyutPilihanAkhir 2.2s infinite ease-in-out;
+      animation-delay: 1.5s;
+    }
+
+    .pilihan-akhir-kiri:active,
+    .pilihan-akhir-kanan:active {
+      animation: none;
+    }
+
+    /* Animasi sorotan bergantian pada tombol pilihan Modul Belajar */
+    .btn-besar {
+      transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease;
+    }
+
+    .btn-besar.sorot-modul-aktif {
+      transform: scale(1.045) translateY(-3px);
+      box-shadow: 0 0 0 6px rgba(255, 202, 58, 0.55), 0 10px 20px rgba(0, 0, 0, 0.18);
+      filter: brightness(1.06);
+    }
+
+    /* Animasi ramah anak pada halaman utama (#screen-home) */
+    @keyframes bukuMelayang {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      50% { transform: translateY(-6px) rotate(-3deg) scale(1.06); }
+    }
+
+    .ikon-buku-utama {
+      display: inline-block;
+      font-size: 60px;
+      margin-bottom: 8px;
+      animation: bukuMelayang 3s infinite ease-in-out;
+    }
+
+    .sapaan-box,
+    .chip-profil,
+    .input-nama {
+      transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .sorot-home-aktif {
+      transform: scale(1.05) translateY(-2px) !important;
+      box-shadow: 0 0 0 6px rgba(82, 183, 136, 0.42), 0 8px 18px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Animasi sorotan kartu huruf pada layar Pilih Huruf (#screen-alfabet) */
+    .huruf-item {
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .huruf-item.sorot-alfabet-aktif {
+      transform: scale(1.08) translateY(-3px);
+      background-color: #E3F2FD;
+      border-color: var(--biru-lembut);
+      box-shadow: 0 0 0 5px rgba(74, 144, 226, 0.35), 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Animasi panduan visual pada layar latihan menulis huruf (#screen-tracing) */
+    @keyframes denyutKanvasTracing {
+      0%, 100% {
+        transform: scale(1);
+        border-color: #B8AE94;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+      50% {
+        transform: scale(1.022);
+        border-color: var(--biru-lembut);
+        box-shadow: 0 0 0 6px rgba(74, 144, 226, 0.28), 0 8px 18px rgba(74, 144, 226, 0.18);
+      }
+    }
+
+    .tracing-box {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tracing-box.sorot-kanvas-aktif {
+      animation: denyutKanvasTracing 1.8s infinite ease-in-out;
+    }
+
+    .btn-simbol:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(0.45);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Overlay Kartu Perayaan Selamat Akhir Sesi Huruf Z */
+    .overlay-selamat-tracing {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay-selamat-tracing.aktif {
+      display: flex;
+      animation: munculOverlayTracing 0.32s ease-out;
+    }
+
+    @keyframes munculOverlayTracing {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes trofiMelompat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      35% { transform: translateY(-10px) scale(1.12) rotate(-5deg); }
+      70% { transform: translateY(-4px) scale(1.06) rotate(4deg); }
+    }
+
+    .kartu-selamat-tracing {
+      background: var(--kartu);
+      border: 4px solid #F4A261;
+      border-radius: 28px;
+      padding: 26px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .ikon-trofi-tracing {
+      font-size: 68px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: trofiMelompat 1.6s infinite ease-in-out;
+    }
+
+    .lencana-bintang-tracing {
+      display: inline-block;
+      background: #FFF3CD;
+      border: 2px solid #F4A261;
+      color: #7F4F24;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .judul-selamat-tracing {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1B4332;
+      margin: 4px 0 10px;
+    }
+
+    .pesan-selamat-tracing {
+      font-size: 16px;
+      color: #3A506B;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .aksi-selamat-tracing {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .btn-selamat-tracing {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-selamat-tracing.sorot-akhir-aktif {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 0 0 5px rgba(255, 202, 58, 0.65), 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Animasi estafet sorotan pada permainan Susun Kata (#screen-game) */
+    #btnPetunjukGame,
+    .btn-pilihan {
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    #btnPetunjukGame.sorot-petunjuk-aktif {
+      transform: scale(1.07);
+      background-color: #E3F2FD;
+      border-color: var(--biru-lembut);
+      box-shadow: 0 0 0 5px rgba(74, 144, 226, 0.35), 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-pilihan.sorot-suku-aktif {
+      transform: scale(1.08) translateY(-3px);
+      background-color: #FFF8E1;
+      border-color: #F4A261;
+      box-shadow: 0 0 0 5px rgba(244, 162, 97, 0.38), 0 6px 14px rgba(0, 0, 0, 0.14);
+    }
   </style>
 </head>
 <body>
@@ -619,32 +1365,42 @@
   <header>
     <button class="btn-icon" id="btnBack" onclick="keHalaman('screen-home')" style="visibility: hidden;">⬅ Menu</button>
     <span style="font-weight: bold; font-size: 15px;">Sahabat Pintar Membaca</span>
-    <button class="btn-icon" id="btnAudio" onclick="toggleAudio()">🔊 Suara: ON</button>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button class="btn-icon" id="btnPanduan" onclick="bukaModalPanduan()" aria-label="Panduan Pendamping">ℹ️ Panduan</button>
+      <button class="btn-icon" id="btnAudio" onclick="toggleAudio()">🔊 ON</button>
+    </div>
   </header>
 
   <!-- 1. HALAMAN UTAMA -->
   <div id="screen-home" class="screen active">
-    <div style="font-size: 60px; margin-bottom: 8px;">📖</div>
+    <div class="ikon-buku-utama">📖</div>
     <h1>Sahabat Pintar Membaca</h1>
     <p class="sub" style="font-weight: bold; color: #3A506B; margin-bottom: 12px;">
       Media Belajar Huruf &amp; Suku Kata Interaktif
     </p>
 
-    <div class="sapaan-box" id="boxSapaanAwal" onclick="putarSapaanSambutan()">
+    <div class="sapaan-box" id="boxSapaanAwal" onclick="hentikanSorotanHome(); putarSapaanSambutan()">
       <span id="teksSapaanAwal">👋 Halo! Selamat datang, ayo kita belajar bersama!</span>
       <button type="button" class="btn-sapaan-audio" aria-label="Dengar sapaan">🔊</button>
     </div>
 
-    <p class="sub">Tulis namamu lalu pilih kegiatan di bawah ini</p>
+    <!-- Pilihan Cepat Profil Siswa Sekali Sentuh -->
+    <div class="profil-wrap" id="profilCepatWrap" style="display: none;">
+      <div class="profil-label">👆 Sentuh namamu untuk mulai:</div>
+      <div class="profil-list" id="daftarChipProfil"></div>
+    </div>
 
-    <input type="text" id="inputNamaSiswa" class="input-nama"
-      placeholder="Ketik Nama Panggilanmu..." onchange="simpanNamaLokal()">
+    <div id="areaInputNamaBaru" style="width: 100%;">
+      <p class="sub" id="labelInstruksiNama">Tulis namamu lalu pilih kegiatan di bawah ini</p>
+      <input type="text" id="inputNamaSiswa" class="input-nama"
+        placeholder="Ketik Nama Panggilanmu..." onfocus="hentikanSorotanHome()" onchange="simpanNamaLokal()">
+    </div>
 
     <div class="menu-grid">
-      <button class="btn-besar bg-biru" onclick="keHalaman('screen-belajar-menu'); bicara('Ayo belajar huruf dan kata')">
+      <button id="btnHomeBelajar" class="btn-besar bg-biru" onclick="hentikanSorotanHome(); keHalaman('screen-belajar-menu'); bicara('Ayo belajar huruf dan kata')">
         📚 Ayo Belajar
       </button>
-      <button class="btn-besar bg-hijau" onclick="mulaiGame(); bicara('Ayo bermain menyusun kata')">
+      <button id="btnHomeBermain" class="btn-besar bg-hijau" onclick="hentikanSorotanHome(); mulaiGame(); bicara('Ayo bermain menyusun kata')">
         🎮 Ayo Bermain
       </button>
     </div>
@@ -653,20 +1409,26 @@
   <!-- 2. SUB-MENU BELAJAR -->
   <div id="screen-belajar-menu" class="screen">
     <h1>Modul Belajar</h1>
-    <p class="sub">Mulai dari mengenal huruf lalu mengeja kata</p>
+    <p class="sub">Pilih tahapan belajar yang ingin kamu latih</p>
     <div class="menu-grid">
-      <button class="btn-besar bg-biru" onclick="bukaAlfabet(); bicara('Mengenal huruf dan latihan menulis')">
+      <button id="btnModul1" class="btn-besar bg-biru" onclick="hentikanSorotanMenuBelajar(); bukaAlfabet(); bicara('Mengenal huruf dan latihan menulis')">
         🔤 1. Mengenal Huruf
       </button>
-      <button class="btn-besar bg-oranye" onclick="bukaMengeja(); bicara('Belajar mengeja suku kata')">
-        🗣️ 2. Mengeja Kata
+      <button id="btnModul2" class="btn-besar" style="background-color: #7E57C2;" onclick="hentikanSorotanMenuBelajar(); bukaHurufMirip(); bicara('Latihan membedakan huruf yang mirip')">
+        🪞 2. Latihan Huruf Mirip (b–d)
+      </button>
+      <button id="btnModul3" class="btn-besar bg-oranye" onclick="hentikanSorotanMenuBelajar(); bukaMengeja(); bicara('Belajar mengeja suku kata')">
+        🗣️ 3. Mengeja Kata
       </button>
     </div>
   </div>
 
   <!-- 2.1 MENGENAL HURUF -->
   <div id="screen-alfabet" class="screen">
-    <h1>Pilih Huruf</h1>
+    <div class="header-aksi-judul">
+      <h1 style="margin: 0;">Pilih Huruf</h1>
+      <button type="button" class="btn-tanya-panduan" id="btnTanyaAlfabet" onclick="putarInstruksiAlfabet(true)" aria-label="Dengar instruksi pilih huruf" title="Panduan Suara">?</button>
+    </div>
     <p class="sub">Sentuh huruf untuk berlatih menulis huruf besar &amp; kecil</p>
     <div class="alfabet-grid" id="gridAlfabet"></div>
   </div>
@@ -674,7 +1436,10 @@
   <!-- 2.1B LATIHAN TRACING HURUF -->
   <div id="screen-tracing" class="screen">
     <div class="pita-huruf-wrap" id="pitaHurufCepat" aria-label="Pilih huruf cepat"></div>
-    <h1 id="judulTracing">Menulis Huruf A</h1>
+    <div class="header-aksi-judul">
+      <h1 id="judulTracing" style="margin: 0;">Menulis Huruf A</h1>
+      <button type="button" class="btn-tanya-panduan" id="btnTanyaTracing" onclick="putarInstruksiTracing(true)" aria-label="Dengar panduan menulis huruf" title="Panduan Suara">?</button>
+    </div>
     <p class="sub">Ikuti garis huruf dengan jarimu</p>
 
     <div class="mode-huruf-wrap">
@@ -682,14 +1447,14 @@
       <button class="btn-mode" id="btnModeKecil" onclick="ubahBentukHuruf('kecil')">Huruf Kecil (<span id="lblKecil">a</span>)</button>
     </div>
 
-    <div class="tracing-box">
+    <div class="tracing-box" id="boxKanvasTracing">
       <canvas id="kanvasHuruf" width="320" height="320"></canvas>
     </div>
 
     <div class="feedback-text" id="feedbackTracing"></div>
 
     <div class="simbol-grid-2">
-      <button class="btn-simbol simbol-dengar" onclick="bicara('Huruf ' + hurufAktif.toLowerCase())">
+      <button class="btn-simbol simbol-dengar" onclick="bicara('Huruf ' + lafalHurufTts(hurufAktif))">
         <span class="simbol-ikon">🔊</span>
         <span class="simbol-teks">Dengar</span>
       </button>
@@ -708,10 +1473,121 @@
         <span class="simbol-ikon">🔄</span>
         <span class="simbol-teks">Ulangi</span>
       </button>
-      <button class="btn-simbol simbol-lanjut" onclick="navigasiTracing(1)">
+      <button class="btn-simbol simbol-lanjut" id="btnLanjutTracing" onclick="navigasiTracing(1)">
         <span class="simbol-ikon">➡️</span>
         <span class="simbol-teks">Lanjut</span>
       </button>
+    </div>
+
+    <!-- Overlay Greeting Selamat Akhir Sesi Huruf Z -->
+    <div class="overlay-selamat-tracing" id="overlaySelamatTracing" role="dialog" aria-modal="true">
+      <div class="kartu-selamat-tracing">
+        <div class="ikon-trofi-tracing" id="ikonTrofiTracing">🏆</div>
+        <div><span class="lencana-bintang-tracing">⭐⭐⭐ TUNTAS HURUF A – Z ⭐⭐⭐</span></div>
+        <div class="judul-selamat-tracing" id="judulSelamatTracing">Selamat! Kamu Hebat!</div>
+        <div class="pesan-selamat-tracing" id="pesanSelamatTracing">
+          Seluruh huruf dari A sampai Z sudah berhasil kamu tulis dengan rapi!
+        </div>
+        <div class="aksi-selamat-tracing">
+          <button type="button" class="btn-simbol simbol-ulang btn-selamat-tracing" id="btnSelamatUlangA" onclick="ulangiTracingDariAwal()">
+            <span class="simbol-ikon">🔄</span>
+            <span class="simbol-teks">Mulai dari A</span>
+          </button>
+          <button type="button" class="btn-simbol simbol-periksa btn-selamat-tracing" id="btnSelamatMenuBelajar" onclick="tutupOverlaySelamatTracing(); keHalaman('screen-belajar-menu');">
+            <span class="simbol-ikon">📚</span>
+            <span class="simbol-teks">Menu Belajar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.1C LATIHAN DISKRIMINASI HURUF CERMIN (MIRROR LETTERS) -->
+  <div id="screen-huruf-mirip" class="screen">
+    <div class="header-aksi-judul">
+      <h1 style="margin: 0;">Bedakan Huruf Mirip</h1>
+      <button type="button" class="btn-tanya-panduan" id="btnTanyaMirip" onclick="mulaiTurPanduanMirip()" aria-label="Dengar panduan cara bermain" title="Panduan Suara">❓</button>
+    </div>
+    <p class="sub" style="margin-bottom: 10px;">Sentuh kartu atau tekan ❓ untuk mendengar panduan</p>
+
+    <div class="pasangan-tabs" id="tabPasanganMirip">
+      <button type="button" class="btn-filter aktif" onclick="pilihPasanganMirip(0, this)">b vs d</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(1, this)">p vs q</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(2, this)">m vs w</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(3, this)">n vs u</button>
+    </div>
+
+    <div class="kartu-banding-wrap">
+      <div class="kartu-huruf-mirip kiri" id="kartuMiripKiri" onclick="dengarKartuMirip('kiri')">
+        <div class="huruf-besar-banding" style="color:#1565C0;" id="miripHurufKiri">b</div>
+        <div class="jangkar-visual" style="color:#1565C0;" id="miripJangkarKiri">👍 Tangan Kiri: Perut di KANAN</div>
+      </div>
+      <div class="kartu-huruf-mirip kanan" id="kartuMiripKanan" onclick="dengarKartuMirip('kanan')">
+        <div class="huruf-besar-banding" style="color:#AD1457;" id="miripHurufKanan">d</div>
+        <div class="jangkar-visual" style="color:#AD1457;" id="miripJangkarKanan">👍 Tangan Kanan: Perut di KIRI</div>
+      </div>
+    </div>
+
+    <div class="kuis-mirip-box" id="boxKuisMirip">
+      <div style="font-size: 16px; font-weight: bold; color: #3A506B; margin-bottom: 4px;">
+        🎯 Tebak Suara: Sentuh huruf yang disebutkan!
+      </div>
+      <div id="progresMirip" style="font-size: 14px; font-weight: bold; color: #5A6B7C; margin-bottom: 8px;">
+        Soal 1 dari 2
+      </div>
+      <button type="button" class="btn-icon" id="btnDengarSoalMirip" style="background:#E3F2FD; border-color:#64B5F6;" onclick="putarSoalMirip()">
+        🔊 Dengar Soal
+      </button>
+      <div class="opsi-mirip-wrap">
+        <button type="button" class="btn-opsi-mirip" id="btnOpsiMiripKiri" onclick="jawabKuisMirip('kiri')">b</button>
+        <button type="button" class="btn-opsi-mirip" id="btnOpsiMiripKanan" onclick="jawabKuisMirip('kanan')">d</button>
+      </div>
+      <div class="feedback-text" id="feedbackMirip"></div>
+    </div>
+
+    <div class="simbol-grid-3">
+      <button type="button" class="btn-simbol simbol-kembali" onclick="navigasiHurufMirip(-1)">
+        <span class="simbol-ikon">⬅️</span>
+        <span class="simbol-teks">Kembali</span>
+      </button>
+      <button type="button" class="btn-simbol simbol-ulang" onclick="ulangiSesiMirip()">
+        <span class="simbol-ikon">🔄</span>
+        <span class="simbol-teks">Ulangi</span>
+      </button>
+      <button type="button" class="btn-simbol simbol-lanjut" id="btnLanjutMirip" onclick="navigasiHurufMirip(1)">
+        <span class="simbol-ikon">➡️</span>
+        <span class="simbol-teks">Lanjut</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Overlay Perayaan Meriah Seluruh Layar Sesi Huruf Mirip -->
+  <div id="overlayPerayaanMirip" class="perayaan-overlay" role="dialog" aria-modal="true" aria-labelledby="judulSelamatMirip">
+    <div class="konfeti-layer" id="konfetiLayerMirip"></div>
+    <div class="kartu-selamat-mirip">
+      <div class="piala-perayaan">🏆🎉</div>
+      <h2 id="judulSelamatMirip" style="margin: 0 0 8px; font-size: 24px; color: #1B4332;">
+        Selamat! Kamu Hebat!
+      </h2>
+      <p id="teksSelamatMirip" style="margin: 0; font-size: 16px; color: #2C3E50; line-height: 1.6;">
+        Kamu sudah berhasil membedakan semua pasangan huruf mirip dengan sangat teliti!
+      </p>
+      <div class="lencana-pasangan-wrap">
+        <span class="lencana-pasangan">✅ b vs d</span>
+        <span class="lencana-pasangan">✅ p vs q</span>
+        <span class="lencana-pasangan">✅ m vs w</span>
+        <span class="lencana-pasangan">✅ n vs u</span>
+      </div>
+      <div class="simbol-grid-2" style="margin-top: 8px;">
+        <button type="button" class="btn-simbol simbol-ulang pilihan-akhir-kiri" onclick="ulangiDariAwalMirip()">
+          <span class="simbol-ikon">🔄</span>
+          <span class="simbol-teks">Main Lagi</span>
+        </button>
+        <button type="button" class="btn-simbol simbol-periksa pilihan-akhir-kanan" onclick="tutupPerayaanDanKeMenuBelajar()">
+          <span class="simbol-ikon">📚</span>
+          <span class="simbol-teks">Menu Belajar</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -746,7 +1622,10 @@
 
   <!-- 3. MODUL BERMAIN (SUSUN KATA + MIKROFON LANGSUNG DI LAYAR) -->
   <div id="screen-game" class="screen">
-    <h1>Susun Kata</h1>
+    <div class="header-aksi-judul">
+      <h1 style="margin: 0;">Susun Kata</h1>
+      <button type="button" class="btn-tanya-panduan" id="btnTanyaGame" onclick="putarInstruksiSusunKata(true)" aria-label="Dengar panduan bermain susun kata" title="Panduan Suara">?</button>
+    </div>
     <div class="filter-wrap" id="filterGameWrap">
       <button class="btn-filter aktif" onclick="filterKataGame('Semua', this)">Semua</button>
       <button class="btn-filter" onclick="filterKataGame('Rumah', this)">🏠 Rumah</button>
@@ -755,7 +1634,7 @@
 
     <div class="kartu-kata">
       <div class="emoji-besar" id="gameEmoji">🪑</div>
-      <button class="btn-icon" onclick="bicara(soalGame[idxGame].kata)">🔊 Dengar Petunjuk</button>
+      <button class="btn-icon" id="btnPetunjukGame" onclick="hentikanSorotanSusunKata(); bicara(soalGame[idxGame].kata)">🔊 Dengar Petunjuk</button>
       <div class="slot-jawaban" id="slotJawabanWrap"></div>
       <div class="pilihan-wrap" id="pilihanGame"></div>
       <div class="feedback-text" id="feedbackGame"></div>
@@ -797,6 +1676,33 @@
         <span class="simbol-ikon">➡️</span>
         <span class="simbol-teks">Lanjut</span>
       </button>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN PENDAMPING (GURU / ORANG TUA) -->
+  <div id="modalPanduan" class="modal-overlay" onclick="if(event.target===this) tutupModalPanduan()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="judulModalPanduan">
+      <div class="modal-header">
+        <h2 id="judulModalPanduan">ℹ️ Panduan Pendamping</h2>
+        <button type="button" class="btn-icon" onclick="tutupModalPanduan()">✖ Tutup</button>
+      </div>
+
+      <div class="panduan-item">
+        <strong>1. Prinsip Ramah Disleksia</strong>
+        Latar krem lembut (#FAF6E9) mencegah silau kontras tinggi, font <em>Andika</em> menjaga bentuk huruf konsisten dengan tulisan tangan sekolah, dan jarak antarhuruf direnggangkan agar huruf mirip (seperti b–d) lebih mudah dibedakan.
+      </div>
+
+      <div class="panduan-item" style="border-left-color: #52B788;">
+        <strong>2. Alur Pendampingan Bertahap</strong>
+        • <b>Mengenal Huruf:</b> Anak menelusuri bayangan huruf besar &amp; kecil dengan jari (umpan balik otomatis tanpa tekanan waktu).<br>
+        • <b>Mengeja Kata:</b> Suku kata diberi kode warna berbeda; sentuh tiap kotak untuk mendengar ejaan.<br>
+        • <b>Susun Kata &amp; Ucap:</b> Anak menyusun potongan suku kata lalu melatih artikulasi lisan lewat tombol mikrofon.
+      </div>
+
+      <div class="panduan-item" style="border-left-color: #F4A261;">
+        <strong>3. Profil Siswa &amp; Rekam Progres</strong>
+        Nama siswa yang pernah digunakan otomatis tersimpan sebagai tombol cepat di layar utama. Setiap aktivitas belajar dan bermain tercatat otomatis ke Google Sheets (tab <em>Riwayat</em>) untuk bahan evaluasi pendamping.
+      </div>
     </div>
   </div>
 
@@ -871,6 +1777,26 @@
     let timerCekSusun = null;
     let sedangMenungguCekGame = false;
 
+    var timerSorotSusunKata = null;
+    var jedaSorotSusunKata = null;
+    var indeksSorotSusunKata = 0;
+
+    function hentikanSorotanSusunKata() {
+      if (jedaSorotSusunKata) {
+        clearTimeout(jedaSorotSusunKata);
+        jedaSorotSusunKata = null;
+      }
+      if (timerSorotSusunKata) {
+        clearInterval(timerSorotSusunKata);
+        timerSorotSusunKata = null;
+      }
+      const btnPetunjuk = document.getElementById('btnPetunjukGame');
+      if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+      document.querySelectorAll('#pilihanGame .sorot-suku-aktif').forEach(el => {
+        el.classList.remove('sorot-suku-aktif');
+      });
+    }
+
     function batalkanTimerGame() {
       if (timerAutoLanjutGame) {
         clearTimeout(timerAutoLanjutGame);
@@ -881,6 +1807,7 @@
         timerCekSusun = null;
       }
       sedangMenungguCekGame = false;
+      hentikanSorotanSusunKata();
     }
 
     function lanjutOtomatisSetelahUcap(pujian, indeksSoalSaatIni) {
@@ -1016,14 +1943,177 @@
       }, 320);
     }
 
+    const AVATAR_SISWA = ['🦁', '🐰', '🐼', '🦊', '🐨', '🐯', '🐸', '🐧'];
+
+    function muatDaftarProfil() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('profilSiswaMembaca') || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function simpanDaftarProfil(daftar) {
+      localStorage.setItem('profilSiswaMembaca', JSON.stringify(daftar.slice(0, 8)));
+    }
+
+    function daftarkanProfilSiswa(namaValid) {
+      if (!namaValid) return;
+      const daftar = muatDaftarProfil();
+      const idxAda = daftar.findIndex(p => p.nama.toLowerCase() === namaValid.toLowerCase());
+      if (idxAda !== -1) {
+        const profil = daftar.splice(idxAda, 1)[0];
+        daftar.unshift(profil);
+      } else {
+        const avatar = AVATAR_SISWA[daftar.length % AVATAR_SISWA.length];
+        daftar.unshift({ nama: namaValid, avatar: avatar });
+      }
+      simpanDaftarProfil(daftar);
+      renderProfilCepat(namaValid);
+    }
+
+    function renderProfilCepat(namaAktif) {
+      const daftar = muatDaftarProfil();
+      const wrap = document.getElementById('profilCepatWrap');
+      const listEl = document.getElementById('daftarChipProfil');
+      const areaInput = document.getElementById('areaInputNamaBaru');
+      if (!wrap || !listEl || !areaInput) return;
+
+      if (daftar.length === 0) {
+        wrap.style.display = 'none';
+        areaInput.style.display = 'block';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      listEl.innerHTML = '';
+
+      daftar.forEach(profil => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isAktif = namaAktif && profil.nama.toLowerCase() === namaAktif.toLowerCase();
+        btn.className = 'chip-profil' + (isAktif ? ' aktif' : '');
+        btn.innerText = profil.avatar + ' ' + profil.nama;
+        btn.onclick = () => pilihProfilSiswa(profil.nama);
+        listEl.appendChild(btn);
+      });
+
+      const btnBaru = document.createElement('button');
+      btnBaru.type = 'button';
+      btnBaru.className = 'chip-profil tambah';
+      btnBaru.innerText = '➕ Siswa Baru';
+      btnBaru.onclick = () => tampilkanInputNamaBaru();
+      listEl.appendChild(btnBaru);
+
+      // Sembunyikan kotak ketik keyboard jika sudah ada profil aktif yang terpilih
+      areaInput.style.display = namaAktif ? 'none' : 'block';
+    }
+
+    function pilihProfilSiswa(nama) {
+      const inputEl = document.getElementById('inputNamaSiswa');
+      inputEl.value = nama;
+      localStorage.setItem('namaSiswaMembaca', nama);
+      daftarkanProfilSiswa(nama);
+      perbaruiTeksSapaan();
+      bicara('Halo ' + nama + '! Ayo pilih kegiatan belajar atau bermain!');
+    }
+
+    function tampilkanInputNamaBaru() {
+      const areaInput = document.getElementById('areaInputNamaBaru');
+      const inputEl = document.getElementById('inputNamaSiswa');
+      areaInput.style.display = 'block';
+      inputEl.value = '';
+      inputEl.focus();
+      bicara('Silakan ketik nama panggilanmu ya!');
+    }
+
+    function bukaModalPanduan() {
+      document.getElementById('modalPanduan').classList.add('aktif');
+    }
+
+    function tutupModalPanduan() {
+      document.getElementById('modalPanduan').classList.remove('aktif');
+    }
+
+    var sfxPembukaSudahBunyi = sfxPembukaSudahBunyi || false;
+    var timerSorotHome = null;
+    var jedaSorotHome = null;
+    var indeksSorotHome = 0;
+
+    function hentikanSorotanHome() {
+      if (jedaSorotHome) {
+        clearTimeout(jedaSorotHome);
+        jedaSorotHome = null;
+      }
+      if (timerSorotHome) {
+        clearInterval(timerSorotHome);
+        timerSorotHome = null;
+      }
+      document.querySelectorAll('#screen-home .sorot-home-aktif').forEach(el => {
+        el.classList.remove('sorot-home-aktif');
+      });
+    }
+
+    function mulaiSorotanHome() {
+      hentikanSorotanHome();
+      const daftarNada = ['sorot1', 'sorot2', 'sorot3'];
+      indeksSorotHome = 0;
+
+      const ambilTargetHome = () => {
+        const target = [];
+        const namaVal = (document.getElementById('inputNamaSiswa')?.value || '').trim();
+        if (!namaVal) {
+          const chipPertama = document.querySelector('#daftarChipProfil .chip-profil');
+          const areaInput = document.getElementById('areaInputNamaBaru');
+          if (chipPertama && document.getElementById('profilCepatWrap')?.style.display !== 'none') {
+            target.push(chipPertama);
+          } else if (areaInput && areaInput.style.display !== 'none') {
+            target.push(document.getElementById('inputNamaSiswa'));
+          }
+        }
+        const btnBelajar = document.getElementById('btnHomeBelajar');
+        const btnBermain = document.getElementById('btnHomeBermain');
+        if (btnBelajar) target.push(btnBelajar);
+        if (btnBermain) target.push(btnBermain);
+        return target.filter(Boolean);
+      };
+
+      const sorotBerikutnya = () => {
+        if (!document.getElementById('screen-home')?.classList.contains('active')) {
+          hentikanSorotanHome();
+          return;
+        }
+        const daftarTarget = ambilTargetHome();
+        if (daftarTarget.length === 0) return;
+
+        document.querySelectorAll('#screen-home .sorot-home-aktif').forEach(el => {
+          el.classList.remove('sorot-home-aktif');
+        });
+        const idx = indeksSorotHome % daftarTarget.length;
+        daftarTarget[idx].classList.add('sorot-home-aktif');
+        mainkanSfx(daftarNada[idx % daftarNada.length]);
+        indeksSorotHome++;
+      };
+
+      // Tunggu sapaan pembuka selesai dulu agar suara tidak bertabrakan
+      jedaSorotHome = setTimeout(() => {
+        if (!document.getElementById('screen-home')?.classList.contains('active')) return;
+        sorotBerikutnya();
+        timerSorotHome = setInterval(sorotBerikutnya, 1450);
+      }, 3200);
+    }
+
     (function init() {
       const namaTersimpan = localStorage.getItem('namaSiswaMembaca') || localStorage.getItem('namaSiswaDisleksia');
       const hasilAwal = validasiNamaAnak(namaTersimpan);
       if (hasilAwal.status === 'valid') {
         document.getElementById('inputNamaSiswa').value = hasilAwal.nama;
+        daftarkanProfilSiswa(hasilAwal.nama);
       } else {
         localStorage.removeItem('namaSiswaMembaca');
         localStorage.removeItem('namaSiswaDisleksia');
+        renderProfilCepat('');
       }
       perbaruiTeksSapaan();
 
@@ -1084,6 +2174,8 @@
           })
           .catch(() => {});
       }
+
+      mulaiSorotanHome();
     })();
 
     function simpanNamaLokal() {
@@ -1093,6 +2185,7 @@
       if (hasil.status === 'valid') {
         inputEl.value = hasil.nama;
         localStorage.setItem('namaSiswaMembaca', hasil.nama);
+        daftarkanProfilSiswa(hasil.nama);
         perbaruiTeksSapaan();
         bicara('Halo ' + hasil.nama + '! Senang berkenalan denganmu. Ayo pilih kegiatan belajar atau bermain!');
       } else if (hasil.status === 'tidak_valid') {
@@ -1150,6 +2243,17 @@
           { teks: '👏 Hebat! Suaramu jelas dan lantang!', suara: 'Hebat! Suaramu jelas dan lantang!' },
           { teks: '🎉 Pintar sekali! Kamu berhasil mengucapkannya!', suara: 'Pintar sekali! Kamu berhasil mengucapkannya!' },
           { teks: '⭐ Keren banget! Pelafalanmu sudah tepat!', suara: 'Keren banget! Pelafalanmu sudah tepat!' }
+        ],
+        bedakan: sebutNama ? [
+          { teks: '🌟 Hebat, ' + nama + '! Matamu jeli sekali!', suara: 'Hebat ' + nama + '! Matamu jeli sekali!' },
+          { teks: '👏 Pintar sekali ' + nama + ' mengenali hurufnya!', suara: 'Pintar sekali ' + nama + ' mengenali hurufnya!' },
+          { teks: '🎉 Keren, ' + nama + '! Tebakan hurufmu tepat semua!', suara: 'Keren ' + nama + '! Tebakan hurufmu tepat semua!' },
+          { teks: '⭐ Mantap, ' + nama + '! Kamu sudah teliti membedakannya!', suara: 'Mantap ' + nama + '! Kamu sudah teliti membedakannya!' }
+        ] : [
+          { teks: '🌟 Luar biasa! Matamu jeli sekali mengenali hurufnya!', suara: 'Luar biasa! Matamu jeli sekali mengenali hurufnya!' },
+          { teks: '👏 Pintar sekali! Kamu berhasil membedakan kedua hurufnya!', suara: 'Pintar sekali! Kamu berhasil membedakan kedua hurufnya!' },
+          { teks: '🎉 Hebat! Pengamatanmu sangat teliti!', suara: 'Hebat! Pengamatanmu sangat teliti!' },
+          { teks: '⭐ Keren banget! Semua huruf dikenali dengan tepat!', suara: 'Keren banget! Semua huruf dikenali dengan tepat!' }
         ]
       };
 
@@ -1275,18 +2379,39 @@
       }).catch(() => {});
     }
 
-    function bicara(teks, onSelesai) {
+    function bicara(teks, onSelesai, opsiSuara) {
+      const cfg = opsiSuara || {};
       if (!audioAktif || !('speechSynthesis' in window)) {
         if (typeof onSelesai === 'function') {
-          setTimeout(onSelesai, 3500);
+          setTimeout(onSelesai, cfg.durasiFallback || 3500);
         }
         return;
       }
 
+      const teksTegas = String(teks)
+        .replace(/\bhuruf\s+p[eé]\b/gi, 'huruf pey')
+        .replace(/\bbunyinya\s+p[eé]\b/gi, 'bunyinya peh')
+        .replace(/\bhuruf\s+b[eé]\b/gi, 'huruf bey')
+        .replace(/\bhuruf\s+d[eé]\b/gi, 'huruf dey')
+        .replace(/\bhuruf\s+c[eé]\b/gi, 'huruf cey')
+        .replace(/\bhuruf\s+g[eé]\b/gi, 'huruf gey')
+        .replace(/\bhuruf\s+j[eé]\b/gi, 'huruf jey')
+        .replace(/\bhuruf\s+t[eé]\b/gi, 'huruf tey')
+        .replace(/\bhuruf\s+v[eé]\b/gi, 'huruf vey')
+        .replace(/\bhuruf\s+w[eé]\b/gi, 'huruf wey')
+        .replace(/\bhuruf\s+y[eé]\b/gi, 'huruf yey')
+        .replace(/\bhuruf\s+[eè]m\b/gi, 'huruf eem')
+        .replace(/\bhuruf\s+[eè]n\b/gi, 'huruf een')
+        .replace(/\bhuruf\s+[eè]f\b/gi, 'huruf eef')
+        .replace(/\bhuruf\s+[eè]l\b/gi, 'huruf eel')
+        .replace(/\bhuruf\s+[eè]r\b/gi, 'huruf eer')
+        .replace(/\bhuruf\s+[eè]s\b/gi, 'huruf ees');
+
       window.speechSynthesis.cancel();
-      const ucapan = new SpeechSynthesisUtterance(teks);
+      const ucapan = new SpeechSynthesisUtterance(teksTegas);
       ucapan.lang = 'id-ID';
-      ucapan.rate = 0.85;
+      ucapan.rate = cfg.rate || 0.85;
+      ucapan.pitch = cfg.pitch || 1.05;
 
       let sudahSelesai = false;
       const selesaikan = () => {
@@ -1299,17 +2424,17 @@
       ucapan.onerror = selesaikan;
       window.speechSynthesis.speak(ucapan);
 
-      // Pengaman jika browser seluler tidak memicu event onend
-      setTimeout(selesaikan, 6000);
+      // Pengaman dinamis berdasarkan panjang kalimat agar penjelasan panjang tidak terpotong
+      const batasAman = Math.max(6000, teks.length * 95 + 1500);
+      setTimeout(selesaikan, batasAman);
     }
 
     function toggleAudio() {
       audioAktif = !audioAktif;
-      document.getElementById('btnAudio').innerText = audioAktif ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      document.getElementById('btnAudio').innerText = audioAktif ? '🔊 ON' : '🔇 OFF';
     }
 
     let audioCtxSfx = null;
-    let sfxPembukaSudahBunyi = false;
 
     function mainkanSfx(jenis) {
       if (!audioAktif) return false;
@@ -1367,6 +2492,18 @@
             { f: 880.00, t: 0.00, d: 0.065, tipe: 'triangle', vol: 0.14 }, // A5
             { f: 698.46, t: 0.055, d: 0.070, tipe: 'triangle', vol: 0.14 },// F5
             { f: 880.00, t: 0.11, d: 0.10, tipe: 'sine', vol: 0.15 }      // A5 (memutar)
+          ],
+          sorot1: [
+            { f: 523.25, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // C5 (Do lembut)
+            { f: 659.25, t: 0.06, d: 0.12, tipe: 'sine', vol: 0.10 }  // E5
+          ],
+          sorot2: [
+            { f: 659.25, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // E5 (Mi lembut)
+            { f: 783.99, t: 0.06, d: 0.12, tipe: 'sine', vol: 0.10 }  // G5
+          ],
+          sorot3: [
+            { f: 783.99, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // G5 (Sol lembut)
+            { f: 1046.50, t: 0.06, d: 0.14, tipe: 'sine', vol: 0.10 } // C6
           ]
         };
 
@@ -1405,16 +2542,160 @@
       }
     }
 
+    let timerSorotMenuBelajar = null;
+    let indeksSorotMenuBelajar = 0;
+
+    function hentikanSorotanMenuBelajar() {
+      if (timerSorotMenuBelajar) {
+        clearInterval(timerSorotMenuBelajar);
+        timerSorotMenuBelajar = null;
+      }
+      ['btnModul1', 'btnModul2', 'btnModul3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('sorot-modul-aktif');
+      });
+    }
+
+    function mulaiSorotanMenuBelajar() {
+      hentikanSorotanMenuBelajar();
+      const daftarTombol = ['btnModul1', 'btnModul2', 'btnModul3'];
+      const daftarNada = ['sorot1', 'sorot2', 'sorot3'];
+      indeksSorotMenuBelajar = 0;
+
+      const sorotBerikutnya = () => {
+        if (!document.getElementById('screen-belajar-menu').classList.contains('active')) {
+          hentikanSorotanMenuBelajar();
+          return;
+        }
+        daftarTombol.forEach((id, i) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('sorot-modul-aktif', i === indeksSorotMenuBelajar);
+        });
+        mainkanSfx(daftarNada[indeksSorotMenuBelajar]);
+        indeksSorotMenuBelajar = (indeksSorotMenuBelajar + 1) % daftarTombol.length;
+      };
+
+      // Beri jeda 1,4 detik agar ucapan navigasi layar selesai dulu sebelum melodi sorotan berjalan
+      setTimeout(() => {
+        if (!document.getElementById('screen-belajar-menu').classList.contains('active')) return;
+        sorotBerikutnya();
+        timerSorotMenuBelajar = setInterval(sorotBerikutnya, 1350);
+      }, 1400);
+    }
+
     function keHalaman(idLayar) {
       hentikanRekamanAktif();
       batalkanTimerTracing();
       batalkanTimerGame();
+      batalkanTimerMirip();
+      hentikanSorotanMenuBelajar();
+      hentikanSorotanHome();
+      if (typeof hentikanSorotanAlfabet === 'function') hentikanSorotanAlfabet();
+      if (typeof tutupOverlaySelamatTracing === 'function') tutupOverlaySelamatTracing();
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       document.getElementById(idLayar).classList.add('active');
       document.getElementById('btnBack').style.visibility = (idLayar === 'screen-home') ? 'hidden' : 'visible';
+
+      if (idLayar === 'screen-belajar-menu') {
+        mulaiSorotanMenuBelajar();
+      } else if (idLayar === 'screen-home') {
+        mulaiSorotanHome();
+      }
+    }
+
+    // Pemeta pelafalan tegas untuk TTS Indonesia agar vokal awal terbaca E-taling (En, Em, Ef, El, Er, Es) tanpa diftong Ein
+    const KAMUS_LAFAL_HURUF = {
+      a: 'a', b: 'bey', c: 'cey', d: 'dey', e: 'ey',
+      f: 'eef', g: 'gey', h: 'ha', i: 'i', j: 'jey',
+      k: 'ka', l: 'eel', m: 'eem', n: 'een', o: 'o',
+      p: 'pey', q: 'ki', r: 'eer', s: 'ees', t: 'tey',
+      u: 'u', v: 'vey', w: 'wey', x: 'eeks', y: 'yey', z: 'zet'
+    };
+
+    const KAMUS_LAFAL_SUKU = {
+      be: 'bey', de: 'dey', ge: 'gey', je: 'jey', ke: 'key',
+      le: 'ley', me: 'mey', ne: 'ney', pe: 'pey', re: 'rey',
+      se: 'sey', te: 'tey', we: 'wey', ri: 'rii'
+    };
+
+    function lafalHurufTts(huruf) {
+      const k = (huruf || '').toLowerCase().trim();
+      return KAMUS_LAFAL_HURUF[k] || k;
+    }
+
+    function lafalSukuKataTts(suku) {
+      const s = (suku || '').toLowerCase().trim();
+      return KAMUS_LAFAL_SUKU[s] || s;
     }
 
     // ================= MODUL 2.1: ALFABET & TRACING =================
+    var timerSorotAlfabet = null;
+    var jedaSorotAlfabet = null;
+    var indeksSorotAlfabet = 0;
+
+    function hentikanSorotanAlfabet() {
+      if (jedaSorotAlfabet) {
+        clearTimeout(jedaSorotAlfabet);
+        jedaSorotAlfabet = null;
+      }
+      if (timerSorotAlfabet) {
+        clearInterval(timerSorotAlfabet);
+        timerSorotAlfabet = null;
+      }
+      document.querySelectorAll('#gridAlfabet .sorot-alfabet-aktif').forEach(el => {
+        el.classList.remove('sorot-alfabet-aktif');
+      });
+    }
+
+    function mulaiSorotanAlfabet() {
+      hentikanSorotanAlfabet();
+      const daftarKartu = Array.from(document.querySelectorAll('#gridAlfabet .huruf-item'));
+      if (daftarKartu.length === 0) return;
+
+      const daftarNada = ['sorot1', 'sorot2', 'sorot3'];
+      indeksSorotAlfabet = 0;
+
+      const sorotHurufBerikutnya = () => {
+        if (!document.getElementById('screen-alfabet')?.classList.contains('active')) {
+          hentikanSorotanAlfabet();
+          return;
+        }
+        daftarKartu.forEach((el, i) => {
+          el.classList.toggle('sorot-alfabet-aktif', i === indeksSorotAlfabet);
+        });
+        mainkanSfx(daftarNada[indeksSorotAlfabet % daftarNada.length]);
+        indeksSorotAlfabet = (indeksSorotAlfabet + 1) % daftarKartu.length;
+      };
+
+      sorotHurufBerikutnya();
+      timerSorotAlfabet = setInterval(sorotHurufBerikutnya, 1150);
+    }
+
+    function putarInstruksiAlfabet(dariTombolTanya) {
+      hentikanSorotanAlfabet();
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const nama = inputEl ? inputEl.value.trim() : '';
+      const sapaan = nama ? nama + ', ' : '';
+      const teksInstruksi = 'Ayo ' + sapaan + 'sentuh salah satu kotak huruf yang ingin kamu pelajari dan tulis!';
+
+      bicara(teksInstruksi, () => {
+        if (!document.getElementById('screen-alfabet')?.classList.contains('active')) return;
+        jedaSorotAlfabet = setTimeout(() => {
+          jedaSorotAlfabet = null;
+          mulaiSorotanAlfabet();
+        }, 300);
+      }, { pitch: 1.12, rate: 0.88 });
+
+      // Pengaman jika suara TTS dilewati/dimatikan (Suara: OFF), animasi tetap berjalan
+      if (!audioAktif || dariTombolTanya === false) {
+        jedaSorotAlfabet = setTimeout(() => {
+          if (!timerSorotAlfabet && document.getElementById('screen-alfabet')?.classList.contains('active')) {
+            mulaiSorotanAlfabet();
+          }
+        }, audioAktif ? 4200 : 500);
+      }
+    }
+
     function bukaAlfabet() {
       if (!alfabetSudahDirender) {
         const grid = document.getElementById('gridAlfabet');
@@ -1424,9 +2705,10 @@
           div.className = 'huruf-item';
           div.innerText = h + ' ' + h.toLowerCase();
           div.onclick = () => {
+            hentikanSorotanAlfabet();
             hurufAktif = h;
             bentukHurufAktif = 'besar';
-            bicara('Huruf ' + h.toLowerCase());
+            bicara('Huruf ' + lafalHurufTts(h));
             bukaTracing(h);
           };
           frag.appendChild(div);
@@ -1435,6 +2717,11 @@
         alfabetSudahDirender = true;
       }
       keHalaman('screen-alfabet');
+      setTimeout(() => {
+        if (document.getElementById('screen-alfabet')?.classList.contains('active')) {
+          putarInstruksiAlfabet(false);
+        }
+      }, 250);
     }
 
     const UKURAN_KANVAS = 320;
@@ -1510,15 +2797,92 @@
       }
     }
 
+    let hitungInstruksiTracing = 0;
+    let indeksInstruksiTracingTerakhir = -1;
+
+    function buatInstruksiTracingVariatif(konteks) {
+      const jenis = bentukHurufAktif === 'besar' ? 'besar' : 'kecil';
+      const lafal = lafalHurufTts(hurufAktif);
+      const targetFrasa = 'huruf ' + jenis + ' ' + lafal;
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const nama = inputEl ? inputEl.value.trim() : '';
+
+      hitungInstruksiTracing++;
+      const sebutNama = Boolean(nama) && (hitungInstruksiTracing === 1 || Math.random() < 0.45);
+
+      const bankKalimat = {
+        gantiMode: sebutNama ? [
+          'Sekarang giliran ' + targetFrasa + ', ' + nama + '! Yuk ikuti garis bayangannya.',
+          'Bagus, ' + nama + '! Coba kita tulis ' + targetFrasa + ' pelan-pelan ya.',
+          'Yuk lihat bentuk ' + targetFrasa + ', ' + nama + ', lalu gambar dengan jarimu!',
+          'Sekarang kita berlatih ' + targetFrasa + ', ' + nama + '. Pasti bisa!'
+        ] : [
+          'Sekarang giliran ' + targetFrasa + '! Yuk ikuti garis bayangannya.',
+          'Coba perhatikan bentuk ' + targetFrasa + ', lalu tulis dengan jarimu ya!',
+          'Yuk kita berlatih menulis ' + targetFrasa + ' pelan-pelan!',
+          'Sekarang saatnya menulis ' + targetFrasa + '. Ikuti arah garisnya ya!'
+        ],
+        panduan: [
+          'Caranya mudah! Ikuti bayangan ' + targetFrasa + ' di tengah kotak dengan jarimu, lalu tekan tombol Periksa.',
+          'Yuk sentuh dan telusuri garis ' + targetFrasa + ' sampai penuh, setelah itu tekan Periksa ya!'
+        ],
+        baru: sebutNama ? [
+          'Sekarang kita kenalan dengan ' + targetFrasa + ', ' + nama + '! Yuk ikuti garisnya.',
+          'Giliran ' + targetFrasa + ' nih, ' + nama + '! Coba tulis pelan-pelan ya.',
+          'Wah, pilihan bagus ' + nama + '! Yuk gambar ' + targetFrasa + ' dengan jarimu.',
+          'Ayo ' + nama + ', telusuri bayangan ' + targetFrasa + ' di dalam kotak!',
+          'Siap menulis ' + targetFrasa + ', ' + nama + '? Yuk mulai dari garis awalnya!',
+          'Coba kita buat ' + targetFrasa + ' yang rapi ya, ' + nama + '!'
+        ] : [
+          'Sekarang kita kenalan dengan ' + targetFrasa + '! Yuk ikuti garisnya.',
+          'Giliran ' + targetFrasa + ' nih! Coba tulis pelan-pelan ya.',
+          'Yuk gambar ' + targetFrasa + ' mengikuti bayangan di tengah kotak!',
+          'Coba telusuri bentuk ' + targetFrasa + ' dengan jarimu sampai selesai ya!',
+          'Siap berlatih ' + targetFrasa + '? Yuk ikuti garisnya pelan-pelan!',
+          'Ayo tulis ' + targetFrasa + ' dengan rapi, kamu pasti bisa!'
+        ]
+      };
+
+      const daftar = bankKalimat[konteks] || bankKalimat.baru;
+      let idx = Math.floor(Math.random() * daftar.length);
+      if (idx === indeksInstruksiTracingTerakhir && daftar.length > 1) {
+        idx = (idx + 1) % daftar.length;
+      }
+      indeksInstruksiTracingTerakhir = idx;
+      return daftar[idx];
+    }
+
     function pilihHurufCepat(h) {
       if (hurufAktif === h) {
-        bicara('Huruf ' + h.toLowerCase());
+        putarInstruksiTracing('baru', false);
         return;
       }
       hurufAktif = h;
       bukaTracing(h);
-      const labelSuara = bentukHurufAktif === 'besar' ? 'Huruf besar ' : 'Huruf kecil ';
-      bicara(labelSuara + h.toLowerCase());
+    }
+
+    function aturSorotanKanvasTracing(aktif) {
+      const box = document.getElementById('boxKanvasTracing');
+      if (!box) return;
+      box.classList.toggle('sorot-kanvas-aktif', !!aktif);
+    }
+
+    function putarInstruksiTracing(modeKonteks, dariTombolTanya) {
+      const konteks = typeof modeKonteks === 'string'
+        ? modeKonteks
+        : (modeKonteks === true ? 'panduan' : 'baru');
+
+      aturSorotanKanvasTracing(true);
+      if (dariTombolTanya || modeKonteks === true) {
+        mainkanSfx('sorot2');
+      }
+
+      const teksInstruksi = buatInstruksiTracingVariatif(konteks);
+
+      bicara(teksInstruksi, () => {
+        if (!document.getElementById('screen-tracing')?.classList.contains('active')) return;
+        mainkanSfx('sorot3');
+      }, { pitch: 1.1, rate: 0.88 });
     }
 
     function bukaTracing(h) {
@@ -1528,14 +2892,23 @@
       hapusKanvas();
       keHalaman('screen-tracing');
       perbaruiPitaHurufCepat();
+
+      setTimeout(() => {
+        if (document.getElementById('screen-tracing')?.classList.contains('active')) {
+          putarInstruksiTracing('baru', false);
+        }
+      }, 280);
     }
 
     function ubahBentukHuruf(mode) {
       bentukHurufAktif = mode;
       perbaruiTampilanMode();
       hapusKanvas();
-      const labelSuara = mode === 'besar' ? 'Huruf besar ' : 'Huruf kecil ';
-      bicara(labelSuara + hurufAktif.toLowerCase());
+      putarInstruksiTracing('gantiMode', false);
+    }
+
+    function sudahDiAkhirSesiTracing() {
+      return hurufAktif === 'Z' && bentukHurufAktif === 'kecil';
     }
 
     function perbaruiTampilanMode() {
@@ -1544,6 +2917,11 @@
       document.getElementById('judulTracing').innerText = 'Huruf ' + jenis + ' (' + charTarget + ')';
       document.getElementById('btnModeBesar').classList.toggle('aktif', bentukHurufAktif === 'besar');
       document.getElementById('btnModeKecil').classList.toggle('aktif', bentukHurufAktif === 'kecil');
+
+      const btnLanjut = document.getElementById('btnLanjutTracing');
+      if (btnLanjut) {
+        btnLanjut.disabled = sudahDiAkhirSesiTracing();
+      }
     }
 
     function renderBentukHuruf(targetCtx, charTarget, warna, ekstraLebar) {
@@ -1620,6 +2998,7 @@
       strokeCtx.clearRect(0, 0, UKURAN_KANVAS, UKURAN_KANVAS);
       document.getElementById('feedbackTracing').innerText = '';
       gambarPanduanHuruf();
+      aturSorotanKanvasTracing(true);
     }
 
     function posisiSentuh(e) {
@@ -1879,9 +3258,18 @@
       batalkanTimerTracing();
       mainkanSfx('benar');
       const pujian = buatPujianPersonal('menulis', charTarget);
+      const selesaiSemuaAbjad = sudahDiAkhirSesiTracing();
+
       fb.style.color = '#2E7D32';
-      fb.innerText = pujian.teks;
+      fb.innerText = selesaiSemuaAbjad
+        ? '🏆 Selamat! Seluruh huruf A sampai Z sudah tuntas kamu tulis!'
+        : pujian.teks;
       catatKeServer('Belajar Huruf', labelJenis + charTarget, 'Berhasil Rapi');
+
+      if (selesaiSemuaAbjad) {
+        tampilkanGreetingSelamatTracing();
+        return;
+      }
 
       const hurufSaatIni = charTarget;
       bicara(pujian.suara, () => {
@@ -1895,6 +3283,114 @@
           navigasiTracing(1);
         }, 1200);
       });
+    }
+
+    var timerSorotSelamatTracing = null;
+    var indeksGreetingSelamatTerakhir = -1;
+
+    function tutupOverlaySelamatTracing() {
+      if (timerSorotSelamatTracing) {
+        clearInterval(timerSorotSelamatTracing);
+        timerSorotSelamatTracing = null;
+      }
+      const overlay = document.getElementById('overlaySelamatTracing');
+      if (overlay) overlay.classList.remove('aktif');
+      document.querySelectorAll('.btn-selamat-tracing').forEach(el => {
+        el.classList.remove('sorot-akhir-aktif');
+      });
+    }
+
+    function ulangiTracingDariAwal() {
+      tutupOverlaySelamatTracing();
+      hurufAktif = 'A';
+      bentukHurufAktif = 'besar';
+      bukaTracing('A');
+    }
+
+    function mulaiEstafetTombolSelamatTracing() {
+      if (timerSorotSelamatTracing) clearInterval(timerSorotSelamatTracing);
+      const tombolAksi = [
+        document.getElementById('btnSelamatUlangA'),
+        document.getElementById('btnSelamatMenuBelajar')
+      ].filter(Boolean);
+      if (tombolAksi.length === 0) return;
+
+      let idx = 0;
+      const sorot = () => {
+        if (!document.getElementById('overlaySelamatTracing')?.classList.contains('aktif')) {
+          tutupOverlaySelamatTracing();
+          return;
+        }
+        tombolAksi.forEach((btn, i) => btn.classList.toggle('sorot-akhir-aktif', i === idx));
+        idx = (idx + 1) % tombolAksi.length;
+      };
+      sorot();
+      timerSorotSelamatTracing = setInterval(sorot, 1300);
+    }
+
+    function tampilkanGreetingSelamatTracing() {
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const nama = inputEl ? inputEl.value.trim() : '';
+      const sapaan = nama ? ', ' + nama : '';
+      const panggilanAwal = nama ? nama + ', ' : '';
+
+      const bankGreeting = [
+        {
+          ikon: '🏆',
+          judul: 'Selamat' + sapaan + '! Juara Alfabet!',
+          pesan: 'Luar biasa! Kamu sudah menaklukkan semua huruf dari A sampai Z dengan sabar dan rapi!',
+          suara: 'Selamat' + sapaan + '! Kamu juara alfabet! Semua huruf dari A sampai zet sudah selesai kamu tulis dengan rapi!'
+        },
+        {
+          ikon: '🎖️',
+          judul: 'Hore' + sapaan + '! Tuntas Semua Huruf!',
+          pesan: 'Hebat sekali! Mulai dari huruf A hingga huruf Z semuanya berhasil kamu tulis sampai akhir!',
+          suara: 'Hore' + sapaan + '! Hebat sekali! Kamu berhasil menuntaskan semua latihan huruf dari A sampai zet!'
+        },
+        {
+          ikon: '🌟',
+          judul: 'Bintang Literasi' + sapaan + '!',
+          pesan: 'Selamat atas ketekunanmu! Seluruh 26 huruf besar dan kecil sudah selesai kamu pelajari!',
+          suara: 'Selamat ' + panggilanAwal + 'kamu mendapatkan bintang literasi! Seluruh huruf besar dan kecil sudah selesai kamu tulis!'
+        },
+        {
+          ikon: '🎉',
+          judul: 'Keren Banget' + sapaan + '!',
+          pesan: 'Perjalanan menulis dari A sampai Z sudah selesai! Jarimu semakin terlatih dan hebat!',
+          suara: 'Selamat' + sapaan + ', keren banget! Perjalanan menulis dari A sampai zet sudah tuntas. Jarimu semakin hebat!'
+        },
+        {
+          ikon: '👑',
+          judul: 'Selamat! Kamu Pemenangnya' + sapaan + '!',
+          pesan: 'Tidak mudah menyelesaikan huruf A sampai Z, tapi kamu berhasil melakukannya dengan penuh semangat!',
+          suara: 'Selamat' + sapaan + '! Kamu berhasil menyelesaikan seluruh huruf dari A sampai zet dengan penuh semangat!'
+        },
+        {
+          ikon: '🚀',
+          judul: 'Misi Huruf A – Z Selesai!',
+          pesan: 'Selamat' + sapaan + '! Semua garis huruf dari awal sampai huruf Z sudah kamu selesaikan dengan gemilang!',
+          suara: 'Selamat' + sapaan + '! Misi menulis huruf A sampai zet selesai dengan gemilang!'
+        }
+      ];
+
+      let idx = Math.floor(Math.random() * bankGreeting.length);
+      if (idx === indeksGreetingSelamatTerakhir && bankGreeting.length > 1) {
+        idx = (idx + 1) % bankGreeting.length;
+      }
+      indeksGreetingSelamatTerakhir = idx;
+      const terpilih = bankGreeting[idx];
+
+      document.getElementById('ikonTrofiTracing').innerText = terpilih.ikon;
+      document.getElementById('judulSelamatTracing').innerText = terpilih.judul;
+      document.getElementById('pesanSelamatTracing').innerText = terpilih.pesan;
+      document.getElementById('overlaySelamatTracing').classList.add('aktif');
+
+      setTimeout(() => mainkanSfx('buka'), 350);
+
+      bicara(terpilih.suara, () => {
+        if (!document.getElementById('overlaySelamatTracing')?.classList.contains('aktif')) return;
+        mulaiEstafetTombolSelamatTracing();
+      }, { pitch: 1.15, rate: 0.9 });
     }
 
     function cobaLagiTracing() {
@@ -1911,14 +3407,13 @@
       const idx = abjad.indexOf(hurufAktif);
 
       if (arah === 1) {
+        if (sudahDiAkhirSesiTracing()) return;
         if (bentukHurufAktif === 'besar') {
           ubahBentukHuruf('kecil');
-        } else {
-          const nextIdx = (idx + 1) % abjad.length;
-          hurufAktif = abjad[nextIdx];
+        } else if (idx < abjad.length - 1) {
+          hurufAktif = abjad[idx + 1];
           bentukHurufAktif = 'besar';
           bukaTracing(hurufAktif);
-          bicara('Lanjut huruf ' + hurufAktif.toLowerCase());
         }
       } else {
         if (bentukHurufAktif === 'kecil') {
@@ -1927,12 +3422,521 @@
           hurufAktif = abjad[idx - 1];
           bentukHurufAktif = 'kecil';
           bukaTracing(hurufAktif);
-          bicara('Kembali ke huruf ' + hurufAktif.toLowerCase());
         } else {
           keHalaman('screen-alfabet');
           bicara('Kembali pilih huruf');
         }
       }
+    }
+
+    // ================= MODUL 2.1C: LATIHAN HURUF MIRIP (MIRROR-LETTER) =================
+    const DATA_HURUF_MIRIP = [
+      {
+        kode: 'b-d',
+        kiri: {
+          huruf: 'b',
+          lafalTts: 'bey',
+          jangkar: '👈 Tangan Kiri: Tiang dulu, perut di KANAN (seperti bola)',
+          suara: 'Huruf bey, seperti kata bemo. Bunyinya beh, seperti kata bola. Tiang di kiri, perut di kanan.'
+        },
+        kanan: {
+          huruf: 'd',
+          lafalTts: 'dey',
+          jangkar: '👉 Tangan Kanan: Perut di KIRI, tiang di kanan (seperti dadu)',
+          suara: 'Huruf dey, seperti kata desa. Bunyinya deh, seperti kata dadu. Perut di kiri, tiang di kanan.'
+        }
+      },
+      {
+        kode: 'p-q',
+        kiri: {
+          huruf: 'p',
+          lafalTts: 'pey',
+          jangkar: '⬇️ Ekor turun ke bawah, kepala di KANAN (seperti paku)',
+          suara: 'Huruf pey, seperti pada kata pesta. Bunyinya pe, seperti pada kata pelita. Kaki di kiri bawah, kepala di kanan.'
+        },
+        kanan: {
+          huruf: 'q',
+          lafalTts: 'ki',
+          jangkar: '⬇️ Kepala di KIRI, ekor turun di kanan',
+          suara: 'Huruf ki. Bunyinya keh, seperti pada kata quran. Kepala di kiri, ekor turun di kanan.'
+        }
+      },
+      {
+        kode: 'm-w',
+        kiri: {
+          huruf: 'm',
+          lafalTts: 'eem',
+          jangkar: '⛰️ Dua gunung melengkung ke ATAS (seperti meja)',
+          suara: 'Huruf eem, seperti pada kata ember. Dua lengkungan seperti gunung, seperti kata meja.'
+        },
+        kanan: {
+          huruf: 'w',
+          lafalTts: 'wey',
+          jangkar: '🥣 Dua mangkuk terbuka ke ATAS (seperti wajah)',
+          suara: 'Huruf wey, seperti pada kata weker. Dua lembah terbuka ke atas seperti mangkuk, seperti kata wajah.'
+        }
+      },
+      {
+        kode: 'n-u',
+        kiri: {
+          huruf: 'n',
+          lafalTts: 'een',
+          jangkar: '🌉 Pintu jembatan tertutup di ATAS (seperti nasi)',
+          suara: 'Huruf een, seperti pada kata tenda. Melengkung tertutup di atas seperti pintu, seperti kata nasi.'
+        },
+        kanan: {
+          huruf: 'u',
+          lafalTts: 'u',
+          jangkar: '🥤 Gelas terbuka di ATAS (seperti ular)',
+          suara: 'Huruf u. Terbuka ke atas seperti gelas, seperti kata ular.'
+        }
+      }
+    ];
+
+    let idxPasanganMirip = 0;
+    let targetKuisMirip = 'kiri';
+    let antreanSoalMirip = [];
+    let tahapSoalMirip = 1;
+    let timerLanjutMirip = null;
+    let timerVisualSalahMirip = null;
+    let sedangTransisiMirip = false;
+
+    let turPanduanMiripAktif = false;
+
+    function bersihkanVisualOpsiMirip() {
+      ['btnOpsiMiripKiri', 'btnOpsiMiripKanan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('jawaban-benar-visual', 'jawaban-redup-visual', 'jawaban-salah-visual');
+        }
+      });
+    }
+
+    function setFokusLangkahMirip(mode) {
+      const btnDengar = document.getElementById('btnDengarSoalMirip');
+      const opsiKiri = document.getElementById('btnOpsiMiripKiri');
+      const opsiKanan = document.getElementById('btnOpsiMiripKanan');
+      if (!btnDengar || !opsiKiri || !opsiKanan) return;
+
+      btnDengar.classList.remove('siap-dengar-soal');
+      opsiKiri.classList.remove('simulasi-pilih-kiri');
+      opsiKanan.classList.remove('simulasi-pilih-kanan');
+
+      if (mode === 'dengar') {
+        btnDengar.classList.add('siap-dengar-soal');
+      } else if (mode === 'pilih') {
+        opsiKiri.classList.add('simulasi-pilih-kiri');
+        opsiKanan.classList.add('simulasi-pilih-kanan');
+      }
+    }
+
+    function aturStatusTombolTanyaMirip(sedangBicara) {
+      const btnTanya = document.getElementById('btnTanyaMirip');
+      if (!btnTanya) return;
+      if (sedangBicara) {
+        btnTanya.classList.add('aktif-bicara');
+        btnTanya.innerText = '🗣️';
+        btnTanya.setAttribute('aria-label', 'Sedang menjelaskan panduan');
+      } else {
+        btnTanya.classList.remove('aktif-bicara');
+        btnTanya.innerText = '❓';
+        btnTanya.setAttribute('aria-label', 'Dengar panduan cara bermain');
+      }
+    }
+
+    function bersihkanSorotMirip() {
+      ['kartuMiripKiri', 'kartuMiripKanan', 'boxKuisMirip', 'btnDengarSoalMirip', 'btnOpsiMiripKiri', 'btnOpsiMiripKanan', 'btnTanyaMirip'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('sorot-blok-suara', 'aktif-bicara');
+      });
+      aturStatusTombolTanyaMirip(false);
+      setFokusLangkahMirip('none');
+    }
+
+    function batalkanTimerMirip() {
+      if (timerLanjutMirip) {
+        clearTimeout(timerLanjutMirip);
+        timerLanjutMirip = null;
+      }
+      if (timerVisualSalahMirip) {
+        clearTimeout(timerVisualSalahMirip);
+        timerVisualSalahMirip = null;
+      }
+      sedangTransisiMirip = false;
+      turPanduanMiripAktif = false;
+      bersihkanVisualOpsiMirip();
+      bersihkanSorotMirip();
+    }
+
+    function mulaiTurPanduanMirip() {
+      if (turPanduanMiripAktif) {
+        batalkanTimerMirip();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        return;
+      }
+
+      batalkanTimerMirip();
+      turPanduanMiripAktif = true;
+      const pasanganSaatIni = idxPasanganMirip;
+      const pasangan = DATA_HURUF_MIRIP[pasanganSaatIni];
+      aturStatusTombolTanyaMirip(true);
+
+      const langkahTur = [
+        {
+          elemen: ['kartuMiripKiri'],
+          teks: 'Perhatikan kotak biru di sebelah kiri! Ini huruf ' + pasangan.kiri.huruf + '. ' + pasangan.kiri.suara,
+          suara: { pitch: 1.22, rate: 0.86 }
+        },
+        {
+          elemen: ['kartuMiripKanan'],
+          teks: 'Sekarang lihat kotak merah muda di sebelah kanan! Ini huruf ' + pasangan.kanan.huruf + '. ' + pasangan.kanan.suara,
+          suara: { pitch: 1.15, rate: 0.86 }
+        },
+        {
+          elemen: ['boxKuisMirip', 'btnDengarSoalMirip'],
+          teks: 'Di kotak bawah ini, tekan tombol dengar soal untuk mendengarkan huruf yang dicari.',
+          suara: { pitch: 1.08, rate: 0.88 }
+        },
+        {
+          elemen: ['btnOpsiMiripKiri', 'btnOpsiMiripKanan'],
+          teks: 'Lalu sentuh salah satu huruf besar di bawah ini sesuai suara yang kamu dengar. Ayo kita mulai!',
+          suara: { pitch: 1.25, rate: 0.90 }
+        }
+      ];
+
+      function jalankanLangkah(idx) {
+        const masihDiLayar = document.getElementById('screen-huruf-mirip').classList.contains('active');
+        if (!turPanduanMiripAktif || !masihDiLayar || idxPasanganMirip !== pasanganSaatIni) {
+          bersihkanSorotMirip();
+          return;
+        }
+
+        bersihkanSorotMirip();
+
+        if (idx >= langkahTur.length) {
+          turPanduanMiripAktif = false;
+          bersihkanSorotMirip();
+          setFokusLangkahMirip('dengar');
+          return;
+        }
+
+        aturStatusTombolTanyaMirip(true);
+
+        const step = langkahTur[idx];
+        step.elemen.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('sorot-blok-suara');
+        });
+
+        bicara(step.teks, () => {
+          if (!turPanduanMiripAktif) return;
+          timerLanjutMirip = setTimeout(() => {
+            timerLanjutMirip = null;
+            jalankanLangkah(idx + 1);
+          }, 450);
+        }, step.suara);
+      }
+
+      jalankanLangkah(0);
+    }
+
+    function perbaruiTabPasanganMirip() {
+      document.querySelectorAll('#tabPasanganMirip .btn-filter').forEach((b, i) => {
+        b.classList.toggle('aktif', i === idxPasanganMirip);
+      });
+      const btnLanjut = document.getElementById('btnLanjutMirip');
+      if (btnLanjut) {
+        const diHalamanTerakhir = idxPasanganMirip >= DATA_HURUF_MIRIP.length - 1;
+        btnLanjut.disabled = diHalamanTerakhir;
+        btnLanjut.classList.toggle('nonaktif', diHalamanTerakhir);
+      }
+    }
+
+    function bukaHurufMirip() {
+      batalkanTimerMirip();
+      idxPasanganMirip = 0;
+      perbaruiTabPasanganMirip();
+      muatPasanganMirip(false);
+      keHalaman('screen-huruf-mirip');
+
+      // Langsung jalankan panduan suara & animasi saat sesi baru pertama kali muncul
+      timerLanjutMirip = setTimeout(() => {
+        timerLanjutMirip = null;
+        if (document.getElementById('screen-huruf-mirip').classList.contains('active')) {
+          mulaiTurPanduanMirip();
+        }
+      }, 300);
+    }
+
+    function pilihPasanganMirip(idx, btnEl) {
+      batalkanTimerMirip();
+      idxPasanganMirip = idx;
+      perbaruiTabPasanganMirip();
+      muatPasanganMirip(true);
+    }
+
+    function muatPasanganMirip(putarSuara) {
+      batalkanTimerMirip();
+      const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      document.getElementById('miripHurufKiri').innerText = pasangan.kiri.huruf;
+      document.getElementById('miripJangkarKiri').innerText = pasangan.kiri.jangkar;
+      document.getElementById('miripHurufKanan').innerText = pasangan.kanan.huruf;
+      document.getElementById('miripJangkarKanan').innerText = pasangan.kanan.jangkar;
+
+      document.getElementById('btnOpsiMiripKiri').innerText = pasangan.kiri.huruf;
+      document.getElementById('btnOpsiMiripKanan').innerText = pasangan.kanan.huruf;
+      document.getElementById('feedbackMirip').innerText = '';
+
+      // Siapkan 2 soal (1 untuk huruf kiri, 1 untuk huruf kanan) dalam urutan acak
+      antreanSoalMirip = Math.random() < 0.5 ? ['kiri', 'kanan'] : ['kanan', 'kiri'];
+      tahapSoalMirip = 1;
+      targetKuisMirip = antreanSoalMirip[0];
+      document.getElementById('progresMirip').innerText = 'Soal 1 dari 2';
+
+      if (putarSuara) {
+        putarSoalMirip();
+      } else {
+        setFokusLangkahMirip('dengar');
+      }
+    }
+
+    function ulangiSesiMirip() {
+      batalkanTimerMirip();
+      muatPasanganMirip(false);
+      const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      const fb = document.getElementById('feedbackMirip');
+      fb.style.color = '#455A64';
+      fb.innerText = '🔄 Ayo ulangi pasangan ' + pasangan.kiri.huruf + ' dan ' + pasangan.kanan.huruf + '!';
+      const targetObj = pasangan[targetKuisMirip];
+      bicara('Ayo coba lagi ya. Yang mana huruf ' + (targetObj.lafalTts || lafalHurufTts(targetObj.huruf)) + '?');
+    }
+
+    function navigasiHurufMirip(arah) {
+      const targetIdx = idxPasanganMirip + arah;
+      if (targetIdx >= DATA_HURUF_MIRIP.length) return;
+      batalkanTimerMirip();
+      idxPasanganMirip = (targetIdx + DATA_HURUF_MIRIP.length) % DATA_HURUF_MIRIP.length;
+      perbaruiTabPasanganMirip();
+      muatPasanganMirip(false);
+
+      const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      const awalan = arah === 1 ? 'Lanjut pasangan ' : 'Kembali ke pasangan ';
+      const lafalKiri = pasangan.kiri.lafalTts || lafalHurufTts(pasangan.kiri.huruf);
+      const lafalKanan = pasangan.kanan.lafalTts || lafalHurufTts(pasangan.kanan.huruf);
+      const targetObj = pasangan[targetKuisMirip];
+      const lafalTarget = targetObj.lafalTts || lafalHurufTts(targetObj.huruf);
+      bicara(awalan + lafalKiri + ' dan ' + lafalKanan + '. Yang mana huruf ' + lafalTarget + '?');
+    }
+
+    function dengarKartuMirip(sisi) {
+      batalkanTimerMirip();
+      const idKartu = sisi === 'kiri' ? 'kartuMiripKiri' : 'kartuMiripKanan';
+      const kartuEl = document.getElementById(idKartu);
+      if (kartuEl) kartuEl.classList.add('sorot-blok-suara');
+
+      const data = DATA_HURUF_MIRIP[idxPasanganMirip][sisi];
+      bicara(data.suara, () => {
+        if (kartuEl) kartuEl.classList.remove('sorot-blok-suara');
+        if (document.getElementById('screen-huruf-mirip').classList.contains('active')) {
+          setFokusLangkahMirip('dengar');
+        }
+      }, { pitch: sisi === 'kiri' ? 1.2 : 1.12, rate: 0.86 });
+    }
+
+    function putarSoalMirip() {
+      batalkanTimerMirip();
+      setFokusLangkahMirip('pilih');
+      const dataTarget = DATA_HURUF_MIRIP[idxPasanganMirip][targetKuisMirip];
+      const sebutan = dataTarget.lafalTts || dataTarget.huruf;
+      bicara('Yang mana huruf ' + sebutan + '?', null, { pitch: 1.18, rate: 0.86 });
+    }
+
+    function jawabKuisMirip(pilihanSisi) {
+      if (sedangTransisiMirip) return;
+      const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      const fb = document.getElementById('feedbackMirip');
+      const dataTarget = pasangan[targetKuisMirip];
+      const btnDipilih = document.getElementById(pilihanSisi === 'kiri' ? 'btnOpsiMiripKiri' : 'btnOpsiMiripKanan');
+      const btnLainnya = document.getElementById(pilihanSisi === 'kiri' ? 'btnOpsiMiripKanan' : 'btnOpsiMiripKiri');
+
+      if (pilihanSisi === targetKuisMirip) {
+        batalkanTimerMirip();
+        setFokusLangkahMirip('none');
+        if (btnDipilih) btnDipilih.classList.add('jawaban-benar-visual');
+        if (btnLainnya) btnLainnya.classList.add('jawaban-redup-visual');
+
+        sedangTransisiMirip = true;
+        mainkanSfx('benar');
+        const pasanganSaatIni = idxPasanganMirip;
+
+        // Jika baru soal ke-1 dari 2 -> lanjut ke huruf kedua pada pasangan yang sama
+        if (tahapSoalMirip < 2) {
+          fb.style.color = '#2E7D32';
+          fb.innerText = '🌟 Tepat! Itu huruf "' + dataTarget.huruf + '"!';
+          catatKeServer('Bedakan Huruf Mirip', pasangan.kode + ' (Target: ' + dataTarget.huruf + ')', 'Tepat (1/2)');
+
+          bicara('Tepat sekali! Itu huruf ' + (dataTarget.lafalTts || dataTarget.huruf) + '.', () => {
+            if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
+            if (idxPasanganMirip !== pasanganSaatIni) return;
+
+            timerLanjutMirip = setTimeout(() => {
+              timerLanjutMirip = null;
+              sedangTransisiMirip = false;
+              bersihkanVisualOpsiMirip();
+              if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
+              if (idxPasanganMirip !== pasanganSaatIni) return;
+
+              tahapSoalMirip = 2;
+              targetKuisMirip = antreanSoalMirip[1];
+              document.getElementById('progresMirip').innerText = 'Soal 2 dari 2';
+              fb.innerText = '';
+              putarSoalMirip();
+            }, 900);
+          });
+          return;
+        }
+
+        // Jika soal ke-2 juga benar -> LULUS sesi pasangan ini
+        const pujian = buatPujianPersonal('bedakan', pasangan.kode);
+        const adalahPasanganTerakhir = pasanganSaatIni >= DATA_HURUF_MIRIP.length - 1;
+        const lafalKiriLolos = pasangan.kiri.lafalTts || lafalHurufTts(pasangan.kiri.huruf);
+        const lafalKananLolos = pasangan.kanan.lafalTts || lafalHurufTts(pasangan.kanan.huruf);
+
+        if (adalahPasanganTerakhir) {
+          fb.style.color = '#2E7D32';
+          fb.innerText = '🏆 Selamat! Semua sesi huruf mirip telah lolos!';
+          catatKeServer('Bedakan Huruf Mirip', 'Semua Pasangan (b-d s.d. n-u)', 'Tamat Semua Sesi');
+
+          timerLanjutMirip = setTimeout(() => {
+            timerLanjutMirip = null;
+            sedangTransisiMirip = false;
+            bersihkanVisualOpsiMirip();
+            if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
+            tampilkanPerayaanLolosSemuaMirip(pujian.suara);
+          }, 750);
+          return;
+        }
+
+        fb.style.color = '#2E7D32';
+        fb.innerText = '🎉 Lolos ' + pasangan.kiri.huruf + ' vs ' + pasangan.kanan.huruf + '! Lanjut otomatis...';
+        catatKeServer('Bedakan Huruf Mirip', pasangan.kode, 'Lolos Sesi (2/2)');
+
+        const ucapanLolos = pujian.suara + ' Kamu sudah bisa membedakan huruf ' + lafalKiriLolos + ' dan ' + lafalKananLolos + '. Ayo lanjut ke pasangan berikutnya!';
+        bicara(ucapanLolos, () => {
+          if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
+          if (idxPasanganMirip !== pasanganSaatIni) return;
+
+          timerLanjutMirip = setTimeout(() => {
+            timerLanjutMirip = null;
+            sedangTransisiMirip = false;
+            bersihkanVisualOpsiMirip();
+            if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
+            if (idxPasanganMirip !== pasanganSaatIni) return;
+
+            navigasiHurufMirip(1);
+          }, 1100);
+        });
+      } else {
+        batalkanTimerMirip();
+        setFokusLangkahMirip('none');
+        if (btnDipilih) {
+          void btnDipilih.offsetWidth;
+          btnDipilih.classList.add('jawaban-salah-visual');
+        }
+
+        timerVisualSalahMirip = setTimeout(() => {
+          timerVisualSalahMirip = null;
+          bersihkanVisualOpsiMirip();
+          if (document.getElementById('screen-huruf-mirip').classList.contains('active')) {
+            setFokusLangkahMirip('pilih');
+          }
+        }, 1250);
+
+        mainkanSfx('salah');
+        const dataSalah = pasangan[pilihanSisi];
+        const lafalSalah = dataSalah.lafalTts || dataSalah.huruf;
+        const lafalBenar = dataTarget.lafalTts || dataTarget.huruf;
+        fb.style.color = '#D84315';
+        fb.innerText = '🌱 Itu huruf "' + dataSalah.huruf + '". Cari huruf "' + dataTarget.huruf + '" ya!';
+        bicara('Itu huruf ' + lafalSalah + '. Perhatikan arahnya, coba cari huruf ' + lafalBenar + ' ya!', null, { pitch: 1.05, rate: 0.85 });
+        catatKeServer('Bedakan Huruf Mirip', pasangan.kode + ' (Target: ' + dataTarget.huruf + ')', 'Tertukar ke ' + dataSalah.huruf);
+      }
+    }
+
+    function tampilkanPerayaanLolosSemuaMirip(pembukaPujian) {
+      const overlay = document.getElementById('overlayPerayaanMirip');
+      const layer = document.getElementById('konfetiLayerMirip');
+      const judulEl = document.getElementById('judulSelamatMirip');
+      const teksEl = document.getElementById('teksSelamatMirip');
+      if (!overlay || !layer) return;
+
+      const inputEl = document.getElementById('inputNamaSiswa');
+      const nama = inputEl ? inputEl.value.trim() : '';
+      const sapaanNama = nama ? ', ' + nama : '';
+
+      if (judulEl) judulEl.innerText = 'Selamat' + sapaanNama + '! Kamu Hebat!';
+      if (teksEl) {
+        teksEl.innerText = 'Luar biasa! Kamu sudah berhasil menamatkan seluruh latihan membedakan huruf mirip (b-d, p-q, m-w, dan n-u)!';
+      }
+
+      // Bangun 55 partikel konfeti & bintang warna-warni di seluruh layar
+      layer.innerHTML = '';
+      const warnaKonfeti = ['#FF595E', '#FFCA3A', '#8AC926', '#1982C4', '#6A4C93', '#FF924C', '#2EC4B6'];
+      const simbolBintang = ['★', '✦', '●', '▲', '◆'];
+      for (let i = 0; i < 55; i++) {
+        const p = document.createElement('div');
+        p.className = 'partikel-konfeti';
+        const kiri = Math.random() * 100;
+        const durasi = 2.4 + Math.random() * 2.2;
+        const jeda = Math.random() * 1.4;
+        const ukuran = 10 + Math.floor(Math.random() * 10);
+        const warna = warnaKonfeti[i % warnaKonfeti.length];
+
+        p.style.left = kiri + '%';
+        p.style.animationDuration = durasi + 's';
+        p.style.animationDelay = jeda + 's';
+
+        if (i % 3 === 0) {
+          p.innerText = simbolBintang[i % simbolBintang.length];
+          p.style.color = warna;
+          p.style.fontSize = (ukuran + 6) + 'px';
+          p.style.fontWeight = 'bold';
+        } else {
+          p.style.width = ukuran + 'px';
+          p.style.height = (ukuran * 0.6) + 'px';
+          p.style.backgroundColor = warna;
+        }
+        layer.appendChild(p);
+      }
+
+      overlay.classList.add('aktif');
+      mainkanSfx('benar');
+      setTimeout(() => mainkanSfx('pilih'), 260);
+      setTimeout(() => mainkanSfx('benar'), 520);
+
+      const ucapanTamat = (pembukaPujian || 'Selamat!') +
+        ' Kamu sudah berhasil lolos semua sesi membedakan huruf mirip dari awal sampai akhir. Hebat sekali' + sapaanNama + '!';
+      bicara(ucapanTamat, null, { pitch: 1.2, rate: 0.88 });
+    }
+
+    function tutupOverlayPerayaanMirip() {
+      const overlay = document.getElementById('overlayPerayaanMirip');
+      const layer = document.getElementById('konfetiLayerMirip');
+      if (overlay) overlay.classList.remove('aktif');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function ulangiDariAwalMirip() {
+      tutupOverlayPerayaanMirip();
+      idxPasanganMirip = 0;
+      perbaruiTabPasanganMirip();
+      muatPasanganMirip(true);
+    }
+
+    function tutupPerayaanDanKeMenuBelajar() {
+      tutupOverlayPerayaanMirip();
+      keHalaman('screen-belajar-menu');
+      bicara('Kembali ke modul belajar');
     }
 
     // ================= MODUL 2.2: MENGEJA SUKU KATA =================
@@ -1954,27 +3958,41 @@
 
     const ILUSTRASI_BENDA_TUNGGAL = {
       bantal: `<svg viewBox="0 0 120 120" aria-label="Bantal">
-        <path d="M22 36 Q60 28 98 36 Q106 60 98 84 Q60 92 22 84 Q14 60 22 36 Z" fill="#FFFDF7" stroke="#5C7CFA" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M22 36 Q32 45 36 52 M98 36 Q88 45 84 52 M22 84 Q32 75 36 68 M98 84 Q88 75 84 68" stroke="#91A7FF" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <path d="M38 56 Q60 63 82 56" stroke="#BAC8FF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M16 32 Q60 22 104 32 Q114 60 104 88 Q60 98 16 88 Q6 60 16 32 Z" fill="#FFFDF7" stroke="#5C7CFA" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M16 32 Q28 43 33 51 M104 32 Q92 43 87 51 M16 88 Q28 77 33 69 M104 88 Q92 77 87 69" stroke="#91A7FF" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M35 56 Q60 65 85 56" stroke="#BAC8FF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
       </svg>`,
       meja: `<svg viewBox="0 0 120 120" aria-label="Meja">
-        <polygon points="24,42 96,42 108,58 12,58" fill="#D99B66" stroke="#7F4F24" stroke-width="4" stroke-linejoin="round"/>
-        <rect x="12" y="58" width="96" height="9" rx="3" fill="#B07D4F" stroke="#7F4F24" stroke-width="4"/>
-        <rect x="20" y="67" width="9" height="36" rx="2" fill="#9C6644" stroke="#7F4F24" stroke-width="3.5"/>
-        <rect x="91" y="67" width="9" height="36" rx="2" fill="#9C6644" stroke="#7F4F24" stroke-width="3.5"/>
-        <rect x="34" y="67" width="7" height="24" rx="2" fill="#7F4F24"/>
-        <rect x="79" y="67" width="7" height="24" rx="2" fill="#7F4F24"/>
+        <ellipse cx="60" cy="108" rx="48" ry="6" fill="rgba(127, 79, 36, 0.14)"/>
+        <polygon points="18,24 102,24 115,47 5,47" fill="#E0A46B" stroke="#7F4F24" stroke-width="4.5" stroke-linejoin="round"/>
+        <line x1="22" y1="35" x2="98" y2="35" stroke="#C98A50" stroke-width="3" stroke-linecap="round"/>
+        <rect x="5" y="47" width="110" height="12" rx="4" fill="#B67E4B" stroke="#7F4F24" stroke-width="4.5"/>
+        <rect x="14" y="59" width="12" height="47" rx="3" fill="#9C6644" stroke="#7F4F24" stroke-width="4"/>
+        <rect x="94" y="59" width="12" height="47" rx="3" fill="#9C6644" stroke="#7F4F24" stroke-width="4"/>
+        <rect x="31" y="59" width="9" height="32" rx="2.5" fill="#7F4F24"/>
+        <rect x="80" y="59" width="9" height="32" rx="2.5" fill="#7F4F24"/>
       </svg>`,
       lemari: `<svg viewBox="0 0 120 120" aria-label="Lemari">
-        <rect x="28" y="16" width="64" height="86" rx="6" fill="#D99B66" stroke="#7F4F24" stroke-width="4"/>
-        <line x1="60" y1="16" x2="60" y2="102" stroke="#7F4F24" stroke-width="4"/>
-        <circle cx="52" cy="59" r="3.5" fill="#582F0E"/>
-        <circle cx="68" cy="59" r="3.5" fill="#582F0E"/>
-        <rect x="34" y="102" width="10" height="7" rx="2" fill="#7F4F24"/>
-        <rect x="76" y="102" width="10" height="7" rx="2" fill="#7F4F24"/>
+        <rect x="24" y="10" width="72" height="96" rx="7" fill="#D99B66" stroke="#7F4F24" stroke-width="4.5"/>
+        <line x1="60" y1="10" x2="60" y2="106" stroke="#7F4F24" stroke-width="4.5"/>
+        <circle cx="51" cy="58" r="4" fill="#582F0E"/>
+        <circle cx="69" cy="58" r="4" fill="#582F0E"/>
+        <rect x="31" y="106" width="12" height="8" rx="2.5" fill="#7F4F24"/>
+        <rect x="77" y="106" width="12" height="8" rx="2.5" fill="#7F4F24"/>
       </svg>`
     };
+
+    function aturFokusHeroGame(mode) {
+      const heroEl = document.getElementById('gameEmoji');
+      if (!heroEl) return;
+      heroEl.classList.remove('hero-fokus-aktif', 'hero-mode-jawab');
+      void heroEl.offsetWidth;
+      if (mode === 'hero') {
+        heroEl.classList.add('hero-fokus-aktif');
+      } else if (mode === 'jawab') {
+        heroEl.classList.add('hero-mode-jawab');
+      }
+    }
 
     function renderVisualBenda(el, item) {
       const kunciKata = (item.kata || '').toLowerCase().trim();
@@ -1982,15 +4000,15 @@
 
       if (ILUSTRASI_BENDA_TUNGGAL[kunciKata]) {
         el.innerHTML = ILUSTRASI_BENDA_TUNGGAL[kunciKata];
-        return;
-      }
-
-      if (visual.startsWith('http://') || visual.startsWith('https://')) {
+      } else if (visual.startsWith('http://') || visual.startsWith('https://')) {
         el.innerHTML = '<img src="' + visual + '" alt="' + item.kata + '">';
-        return;
+      } else {
+        el.textContent = visual || '📦';
       }
 
-      el.textContent = visual || '📦';
+      if (el && el.id === 'gameEmoji') {
+        aturFokusHeroGame('hero');
+      }
     }
 
     function tampilkanKataEja() {
@@ -2003,14 +4021,16 @@
         const box = document.createElement('div');
         box.className = 'suku-box suku-' + (idx % 3);
         box.innerText = sk;
-        box.onclick = () => bicara(sk);
+        box.onclick = () => bicara(lafalSukuKataTts(sk) + '.');
         wrap.appendChild(box);
       });
     }
 
     function bacaKataUtuh() {
       const item = daftarKataEja[idxEja];
-      const ejaan = item.suku.length > 1 ? (item.suku.join('... ') + '... ' + item.kata) : item.kata;
+      const ejaan = item.suku.length > 1
+        ? (item.suku.map(lafalSukuKataTts).join('... ') + '... ' + item.kata)
+        : item.kata;
       bicara(ejaan);
       catatKeServer('Mengeja Kata', item.kata, 'Mendengar Ejaan');
     }
@@ -2043,14 +4063,99 @@
       muatSoalGame();
     }
 
+    let indeksInstruksiSusunTerakhir = -1;
+
+    function mulaiEstafetTombolSusunKata() {
+      hentikanSorotanSusunKata();
+      const daftarTombol = Array.from(document.querySelectorAll('#pilihanGame .btn-pilihan'));
+      if (daftarTombol.length === 0) return;
+
+      const daftarNada = ['sorot1', 'sorot2', 'sorot3'];
+      indeksSorotSusunKata = 0;
+
+      const sorotBerikutnya = () => {
+        if (!document.getElementById('screen-game')?.classList.contains('active')) {
+          hentikanSorotanSusunKata();
+          return;
+        }
+        // Berhenti otomatis jika anak sudah mulai mengisi kotak jawaban pertama
+        if (jawabanUser.some(val => val !== '')) {
+          hentikanSorotanSusunKata();
+          return;
+        }
+        daftarTombol.forEach((btn, i) => {
+          btn.classList.toggle('sorot-suku-aktif', i === indeksSorotSusunKata);
+        });
+        mainkanSfx(daftarNada[indeksSorotSusunKata % daftarNada.length]);
+        indeksSorotSusunKata = (indeksSorotSusunKata + 1) % daftarTombol.length;
+      };
+
+      sorotBerikutnya();
+      timerSorotSusunKata = setInterval(sorotBerikutnya, 1150);
+    }
+
+    function putarInstruksiSusunKata(dariTombolTanya) {
+      hentikanSorotanSusunKata();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? nama + ', ' : '';
+      const panggilanAkhir = nama ? ', ' + nama : '';
+
+      const bankInstruksi = [
+        'Ayo ' + sapaan + 'lihat gambarnya, tekan Dengar Petunjuk, lalu susun potongan suku katanya di dalam kotak!',
+        'Yuk bermain susun kata' + panggilanAkhir + '! Sentuh potongan suku kata di bawah untuk membentuk nama gambar di atas!',
+        'Siap menyusun kata' + panggilanAkhir + '? Perhatikan gambarnya, lalu pilih suku kata yang tepat secara berurutan ya!',
+        'Coba tebak nama benda pada gambar ini' + panggilanAkhir + ', lalu susun potongan hurufnya ke kotak kosong!',
+        'Ayo ' + sapaan + 'dengarkan petunjuk gambarnya dan rangkai suku kata di bawah ini menjadi kata yang benar!'
+      ];
+
+      let idx = Math.floor(Math.random() * bankInstruksi.length);
+      if (idx === indeksInstruksiSusunTerakhir && bankInstruksi.length > 1) {
+        idx = (idx + 1) % bankInstruksi.length;
+      }
+      indeksInstruksiSusunTerakhir = idx;
+
+      const btnPetunjuk = document.getElementById('btnPetunjukGame');
+      if (btnPetunjuk) btnPetunjuk.classList.add('sorot-petunjuk-aktif');
+      if (dariTombolTanya) mainkanSfx('sorot2');
+
+      const indeksSoalSaatIni = idxGame;
+      bicara(bankInstruksi[idx], () => {
+        if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+        if (idxGame !== indeksSoalSaatIni) return;
+        if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+
+        jedaSorotSusunKata = setTimeout(() => {
+          jedaSorotSusunKata = null;
+          mulaiEstafetTombolSusunKata();
+        }, 300);
+      }, { pitch: 1.12, rate: 0.88 });
+
+      // Pengaman jika audio dimatikan (Suara: OFF), estafet sorotan pilihan tetap berjalan
+      if (!audioAktif) {
+        jedaSorotSusunKata = setTimeout(() => {
+          if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+          if (document.getElementById('screen-game')?.classList.contains('active')) {
+            mulaiEstafetTombolSusunKata();
+          }
+        }, 600);
+      }
+    }
+
     function mulaiGame() {
       soalGame = acakArray(semuaKata);
       idxGame = 0;
-      muatSoalGame();
+      muatSoalGame(false);
       keHalaman('screen-game');
+
+      jedaSorotSusunKata = setTimeout(() => {
+        jedaSorotSusunKata = null;
+        if (document.getElementById('screen-game')?.classList.contains('active')) {
+          putarInstruksiSusunKata(false);
+        }
+      }, 280);
     }
 
-    function muatSoalGame() {
+    function muatSoalGame(aktifkanSorotOtomatis) {
       hentikanRekamanAktif();
       batalkanTimerGame();
       const soal = soalGame[idxGame];
@@ -2099,13 +4204,24 @@
         btn.onclick = () => pilihSukuKata(teks);
         wrap.appendChild(btn);
       });
+
+      if (aktifkanSorotOtomatis !== false) {
+        jedaSorotSusunKata = setTimeout(() => {
+          jedaSorotSusunKata = null;
+          if (document.getElementById('screen-game')?.classList.contains('active')) {
+            mulaiEstafetTombolSusunKata();
+          }
+        }, 450);
+      }
     }
 
     function pilihSukuKata(teks) {
+      hentikanSorotanSusunKata();
       if (sedangMenungguCekGame) return;
       const kosongIdx = jawabanUser.indexOf('');
       if (kosongIdx === -1) return;
 
+      aturFokusHeroGame('jawab');
       jawabanUser[kosongIdx] = teks;
       const slotEl = document.getElementById('slot-' + kosongIdx);
       slotEl.innerText = teks;
@@ -2113,7 +4229,7 @@
 
       // Jika belum semua kotak terisi, cukup ucapkan suku kata yang baru diklik
       if (jawabanUser.includes('')) {
-        bicara(teks);
+        bicara(lafalSukuKataTts(teks) + '.');
         return;
       }
 
@@ -2139,8 +4255,8 @@
       // Pengaman batas waktu maksimal 2,3 detik jika event selesai suara Android tertahan
       timerCekSusun = setTimeout(jalankanPenilaian, 2300);
 
-      // Tambahkan titik agar TTS Android melafalkan suku kata 2 huruf (seperti "ri") secara utuh
-      bicara(teks + '.', () => {
+      // Gunakan pemeta lafal + titik agar TTS Android melafalkan suku kata 2 huruf secara tegas & utuh
+      bicara(lafalSukuKataTts(teks) + '.', () => {
         if (sudahDicek) return;
         if (timerCekSusun) clearTimeout(timerCekSusun);
 
