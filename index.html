@@ -3916,22 +3916,28 @@
       }
       try {
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        window.speechSynthesis.cancel();
       } catch (e) {}
 
       setTimeout(() => {
         if (tiketIni !== idAntreanBicara) return;
-        const ucapan = new SpeechSynthesisUtterance(teksTegas);
-        const voiceId = muatSuaraIndonesia() || suaraIndonesiaTerpilih;
-        if (voiceId) {
-          ucapan.voice = voiceId;
-          ucapan.lang = voiceId.lang;
-        } else {
-          ucapan.lang = 'id-ID';
+        try {
+          const ucapan = new SpeechSynthesisUtterance(teksTegas);
+          const voiceId = (typeof muatSuaraIndonesia === 'function' ? muatSuaraIndonesia() : null) || suaraIndonesiaTerpilih;
+          if (voiceId) {
+            ucapan.voice = voiceId;
+            ucapan.lang = voiceId.lang;
+          } else {
+            ucapan.lang = 'id-ID';
+          }
+          ucapan.volume = 1.0;
+          const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
+          ucapan.rate = Math.min(1.02, rateDasar);
+          ucapan.onend = selesaikan;
+          ucapan.onerror = selesaikan;
+          window.speechSynthesis.speak(ucapan);
+        } catch (e) {
+          selesaikan();
         }
-        ucapan.volume = 1.0;
-        const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
-        ucapan.rate = Math.min(1.02, rateDasar);
 
         if (modeSuaraPilihan === 'pria') {
           const namaVoice = (voiceId && voiceId.name ? voiceId.name : '').toLowerCase();
@@ -4069,6 +4075,10 @@
           if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
           bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
         });
+      }).catch(() => {
+        clearTimeout(timerBatasTungguCloud);
+        if (tiketIni !== idAntreanBicara || sudahSelesai || sudahFallbackLokal) return;
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
       });
       };
 
