@@ -27,6 +27,7 @@
     body {
       margin: 0;
       padding: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       background-color: var(--bg-krem);
       color: var(--teks-utama);
       font-family: 'Verdana', 'Arial', sans-serif;
@@ -35,13 +36,14 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      min-height: 100dvh;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 20px;
+      padding: 14px max(20px, env(safe-area-inset-right, 20px)) 14px max(20px, env(safe-area-inset-left, 20px));
       background-color: var(--kartu);
       border-bottom: 2px solid #E6DEC8;
     }
@@ -800,10 +802,20 @@
     /* Sub-Modul Huruf Mirip (Mirror-Letter Discrimination) */
     .pasangan-tabs {
       display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+      padding: 4px 4px 10px;
+      margin-bottom: 10px;
+    }
+
+    .pasangan-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .kartu-banding-wrap {
@@ -814,11 +826,16 @@
       margin-bottom: 14px;
     }
 
+    .kartu-banding-wrap.tiga-kolom {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     .kartu-huruf-mirip {
       background: var(--kartu);
       border: 3px solid #D5CCB3;
       border-radius: 22px;
-      padding: 16px 10px;
+      padding: 14px 8px;
       cursor: pointer;
       transition: transform 0.1s ease;
     }
@@ -832,6 +849,11 @@
       background: #F4F9FF;
     }
 
+    .kartu-huruf-mirip.tengah {
+      border-color: #81C784;
+      background: #F2FBF4;
+    }
+
     .kartu-huruf-mirip.kanan {
       border-color: #F48FB1;
       background: #FFF6F9;
@@ -839,10 +861,14 @@
 
     .huruf-besar-banding {
       font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
-      font-size: 76px;
+      font-size: 74px;
       font-weight: bold;
       line-height: 1.1;
       margin-bottom: 4px;
+    }
+
+    .kartu-banding-wrap.tiga-kolom .huruf-besar-banding {
+      font-size: 62px;
     }
 
     .jangkar-visual {
@@ -850,8 +876,13 @@
       font-weight: bold;
       padding: 6px 8px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.85);
-      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.88);
+      line-height: 1.38;
+    }
+
+    .kartu-banding-wrap.tiga-kolom .jangkar-visual {
+      font-size: 11.5px;
+      padding: 5px 6px;
     }
 
     .kuis-mirip-box {
@@ -870,6 +901,11 @@
       margin-top: 12px;
     }
 
+    .opsi-mirip-wrap.tiga-kolom {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
     .btn-opsi-mirip {
       font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
       font-size: 56px;
@@ -881,6 +917,11 @@
       color: var(--teks-utama);
       cursor: pointer;
       box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    }
+
+    .opsi-mirip-wrap.tiga-kolom .btn-opsi-mirip {
+      font-size: 48px;
+      padding: 12px 0;
     }
 
     .btn-opsi-mirip:active {
@@ -1377,6 +1418,662 @@
       border-color: #F4A261;
       box-shadow: 0 0 0 5px rgba(244, 162, 97, 0.38), 0 6px 14px rgba(0, 0, 0, 0.14);
     }
+
+    /* ================= OPTIMASI TAMPILAN HP POSISI LANDSCAPE (MENDATAR) ================= */
+    @media (orientation: landscape) and (max-height: 540px) {
+      header {
+        padding: 6px 14px;
+      }
+
+      header .btn-icon {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+
+      .screen {
+        max-width: 960px;
+        padding: 8px 16px 12px;
+        justify-content: flex-start;
+      }
+
+      .screen h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+
+      .screen p.sub {
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .header-aksi-judul {
+        margin-bottom: 4px;
+      }
+
+      /* 1. Halaman Utama & Menu Belajar: sejajar samping agar tanpa scroll */
+      #screen-home {
+        justify-content: center;
+      }
+
+      #screen-home > div:first-child {
+        font-size: 40px !important;
+        margin-bottom: 2px !important;
+      }
+
+      #screen-home .sapaan-box {
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      #screen-home .input-nama {
+        padding: 9px 12px;
+        font-size: 15px;
+        margin-bottom: 10px;
+      }
+
+      #screen-home .menu-grid,
+      #screen-belajar-menu .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      #screen-belajar-menu .menu-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .btn-besar {
+        padding: 14px 12px;
+        font-size: 17px;
+      }
+
+      /* 2. Grid Alfabet A-Z: lebih banyak kolom agar muat nyaman */
+      .alfabet-grid {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .huruf-item {
+        padding: 10px 0;
+        font-size: 20px;
+      }
+
+      /* 3. Layar Menulis Huruf (Tracing): Kanvas di kiri, kontrol di kanan */
+      #screen-tracing.active {
+        display: grid;
+        grid-template-columns: 225px 1fr;
+        grid-template-areas:
+          "kanvas judul"
+          "kanvas mode"
+          "kanvas pita"
+          "kanvas feedback"
+          "kanvas aksi";
+        column-gap: 16px;
+        row-gap: 4px;
+        align-items: center;
+        text-align: center;
+      }
+
+      #screen-tracing .header-aksi-judul { grid-area: judul; margin: 0; }
+      #screen-tracing .pita-huruf-wrap { grid-area: pita; margin: 2px 0; }
+      #screen-tracing .mode-huruf-wrap { grid-area: mode; margin: 2px 0; }
+      #screen-tracing .tracing-box {
+        grid-area: kanvas;
+        width: 210px;
+        height: 210px;
+        margin: 0 auto;
+      }
+      #screen-tracing .tracing-box canvas {
+        width: 204px;
+        height: 204px;
+      }
+      #screen-tracing .feedback-text {
+        grid-area: feedback;
+        min-height: 22px;
+        margin: 2px 0;
+        font-size: 14px;
+      }
+      #screen-tracing .simbol-grid-3 {
+        grid-area: aksi;
+        margin: 2px auto 0;
+      }
+
+      /* 4. Layar Mengeja Kata & Susun Kata: Gambar Hero di kiri, interaksi di kanan */
+      #screen-mengeja .filter-wrap,
+      #screen-game .filter-wrap {
+        padding: 2px 2px 6px;
+        margin-bottom: 6px;
+      }
+
+      #screen-mengeja .btn-filter,
+      #screen-game .btn-filter {
+        min-height: 34px;
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+
+      #screen-mengeja .kartu-kata,
+      #screen-game .kartu-kata {
+        display: grid;
+        grid-template-columns: 165px 1fr;
+        column-gap: 16px;
+        row-gap: 6px;
+        align-items: center;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+      }
+
+      #screen-mengeja .emoji-besar {
+        grid-row: 1 / span 3;
+        width: 145px;
+        height: 145px;
+        font-size: 112px;
+        margin: 0 auto;
+      }
+
+      #screen-mengeja .emoji-besar svg,
+      #screen-mengeja .emoji-besar img {
+        width: 132px;
+        height: 132px;
+      }
+
+      #screen-mengeja .suku-kata-wrap {
+        margin: 4px 0;
+      }
+
+      #screen-mengeja .suku-box {
+        padding: 8px 14px;
+        font-size: 24px;
+      }
+
+      #screen-game .emoji-besar {
+        grid-column: 1;
+        grid-row: 1 / span 6;
+        width: 150px;
+        height: 146px;
+        font-size: 116px;
+        margin: 0 auto;
+      }
+
+      #screen-game .emoji-besar svg,
+      #screen-game .emoji-besar img {
+        width: 132px;
+        height: 132px;
+      }
+
+      #screen-game #btnPetunjukGame,
+      #screen-game .slot-jawaban,
+      #screen-game .pilihan-wrap,
+      #screen-game .feedback-text,
+      #screen-game .voice-box {
+        grid-column: 2;
+      }
+
+      #screen-game #btnPetunjukGame {
+        justify-self: center;
+        padding: 6px 14px;
+        font-size: 14px;
+      }
+
+      #screen-game .slot-jawaban {
+        margin: 4px 0;
+        gap: 8px;
+      }
+
+      #screen-game .slot {
+        min-width: 72px;
+        height: 48px;
+        font-size: 22px;
+      }
+
+      #screen-game .pilihan-wrap {
+        margin-top: 4px;
+        gap: 8px;
+      }
+
+      #screen-game .btn-pilihan {
+        padding: 7px 14px;
+        font-size: 20px;
+      }
+
+      #screen-game .feedback-text {
+        min-height: 20px;
+        margin: 2px 0;
+        font-size: 14px;
+      }
+
+      #screen-game .voice-box {
+        margin-top: 4px;
+        padding: 8px 10px;
+      }
+
+      /* 5. Layar Bedakan Huruf Mirip: Kartu huruf di kiri, kuis di kanan */
+      #screen-huruf-mirip.active {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "judul judul"
+          "tabs tabs"
+          "kartu kuis"
+          "aksi aksi";
+        column-gap: 14px;
+        row-gap: 6px;
+        align-items: stretch;
+      }
+
+      #screen-huruf-mirip .header-aksi-judul { grid-area: judul; margin: 0; }
+      #screen-huruf-mirip > p.sub { display: none; }
+      #screen-huruf-mirip .pasangan-tabs {
+        grid-area: tabs;
+        padding: 2px 2px 6px;
+        margin-bottom: 2px;
+      }
+      #screen-huruf-mirip .pasangan-tabs .btn-filter {
+        min-height: 34px;
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+      #screen-huruf-mirip .kartu-banding-wrap {
+        grid-area: kartu;
+        margin-bottom: 0;
+        align-self: center;
+      }
+      #screen-huruf-mirip .huruf-besar-banding {
+        font-size: 56px;
+      }
+      #screen-huruf-mirip .jangkar-visual {
+        font-size: 11.5px;
+        padding: 4px 6px;
+      }
+      #screen-huruf-mirip .kuis-mirip-box {
+        grid-area: kuis;
+        margin-bottom: 0;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      #screen-huruf-mirip .btn-opsi-mirip {
+        font-size: 42px;
+        padding: 8px 0;
+      }
+      #screen-huruf-mirip .simbol-grid-3 {
+        grid-area: aksi;
+        margin: 4px auto 0;
+      }
+
+      /* 6. Tombol simbol bawah lebih ringkas di landscape */
+      .simbol-grid-2,
+      .simbol-grid-3 {
+        max-width: 420px;
+        margin-top: 4px;
+        gap: 8px;
+      }
+
+      .btn-simbol {
+        flex-direction: row;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 14px;
+      }
+
+      .simbol-ikon {
+        font-size: 20px;
+      }
+
+      .simbol-teks {
+        font-size: 13px;
+      }
+    }
+
+    /* Penyesuaian tambahan untuk HP landscape sangat pendek (tinggi <= 390px) */
+    @media (orientation: landscape) and (max-height: 390px) {
+      #screen-tracing.active {
+        grid-template-columns: 195px 1fr;
+      }
+
+      #screen-tracing .tracing-box {
+        width: 182px;
+        height: 182px;
+      }
+
+      #screen-tracing .tracing-box canvas {
+        width: 176px;
+        height: 176px;
+      }
+
+      #screen-game .emoji-besar,
+      #screen-mengeja .emoji-besar {
+        width: 126px;
+        height: 124px;
+        font-size: 96px;
+      }
+
+      #screen-game .emoji-besar svg,
+      #screen-game .emoji-besar img,
+      #screen-mengeja .emoji-besar svg,
+      #screen-mengeja .emoji-besar img {
+        width: 112px;
+        height: 112px;
+      }
+
+      #screen-huruf-mirip .huruf-besar-banding {
+        font-size: 46px;
+      }
+    }
+
+    /* ================= OPTIMASI HP PORTRAIT LAYAR PENDEK (TINGGI <= 700PX) ================= */
+    @media (orientation: portrait) and (max-height: 700px) {
+      header {
+        padding: 9px 14px;
+      }
+
+      header .btn-icon {
+        padding: 7px 12px;
+        font-size: 14px;
+      }
+
+      .screen {
+        padding: 10px 14px 12px;
+        justify-content: flex-start;
+      }
+
+      .screen h1 {
+        font-size: 21px;
+        margin: 0 0 4px;
+      }
+
+      .screen p.sub {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      /* 1. Halaman Utama & Menu Belajar */
+      #screen-home {
+        justify-content: center;
+      }
+
+      #screen-home > div:first-child {
+        font-size: 46px !important;
+        margin-bottom: 4px !important;
+      }
+
+      #screen-home .sapaan-box {
+        padding: 9px 12px;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+
+      #screen-home .input-nama {
+        padding: 10px 12px;
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .btn-besar {
+        padding: 16px 14px;
+        font-size: 18px;
+      }
+
+      /* 2. Grid Alfabet A-Z: 5 kolom agar baris Y Z tidak terpotong di bawah */
+      .alfabet-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+
+      .huruf-item {
+        padding: 10px 0;
+        font-size: 19px;
+        border-radius: 13px;
+      }
+
+      /* 3. Layar Menulis Huruf (Tracing) */
+      #screen-tracing .mode-huruf-wrap {
+        margin-bottom: 6px;
+      }
+
+      #screen-tracing .btn-mode {
+        padding: 7px 14px;
+        font-size: 14px;
+      }
+
+      #screen-tracing .tracing-box {
+        width: min(225px, 66vw);
+        height: min(225px, 66vw);
+        margin: 4px auto;
+      }
+
+      #screen-tracing .tracing-box canvas {
+        width: calc(min(225px, 66vw) - 6px);
+        height: calc(min(225px, 66vw) - 6px);
+      }
+
+      #screen-tracing .feedback-text {
+        min-height: 24px;
+        margin: 4px 0;
+        font-size: 15px;
+      }
+
+      /* 4. Layar Mengeja Kata & Susun Kata */
+      #screen-mengeja .filter-wrap,
+      #screen-game .filter-wrap {
+        padding: 2px 2px 6px;
+        margin-bottom: 6px;
+      }
+
+      #screen-mengeja .btn-filter,
+      #screen-game .btn-filter {
+        min-height: 36px;
+        padding: 6px 13px;
+        font-size: 13px;
+      }
+
+      #screen-mengeja .kartu-kata,
+      #screen-game .kartu-kata {
+        padding: 12px 12px 14px;
+        margin-bottom: 8px;
+      }
+
+      #screen-game .emoji-besar {
+        width: 134px;
+        height: 128px;
+        font-size: 104px;
+        margin-bottom: 8px;
+      }
+
+      #screen-game .emoji-besar svg,
+      #screen-game .emoji-besar img {
+        width: 118px;
+        height: 118px;
+      }
+
+      #screen-game .slot-jawaban {
+        margin: 8px 0;
+      }
+
+      #screen-game .slot {
+        min-width: 74px;
+        height: 52px;
+        font-size: 22px;
+      }
+
+      #screen-game .pilihan-wrap {
+        margin-top: 6px;
+        gap: 8px;
+      }
+
+      #screen-game .btn-pilihan {
+        padding: 8px 15px;
+        font-size: 21px;
+      }
+
+      #screen-game .feedback-text {
+        min-height: 22px;
+        margin: 6px 0 2px;
+        font-size: 15px;
+      }
+
+      #screen-game .voice-box {
+        margin-top: 6px;
+        padding: 10px 12px;
+      }
+
+      /* 5. Layar Bedakan Huruf Mirip */
+      #screen-huruf-mirip > p.sub {
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+
+      #screen-huruf-mirip .pasangan-tabs {
+        padding: 2px 2px 6px;
+        margin-bottom: 6px;
+      }
+
+      #screen-huruf-mirip .kartu-banding-wrap {
+        margin-bottom: 8px;
+      }
+
+      #screen-huruf-mirip .kartu-huruf-mirip {
+        padding: 10px 6px;
+      }
+
+      #screen-huruf-mirip .huruf-besar-banding {
+        font-size: 56px;
+      }
+
+      #screen-huruf-mirip .jangkar-visual {
+        font-size: 11.5px;
+        padding: 4px 6px;
+      }
+
+      #screen-huruf-mirip .kuis-mirip-box {
+        padding: 10px 12px;
+        margin-bottom: 8px;
+      }
+
+      #screen-huruf-mirip .btn-opsi-mirip {
+        font-size: 44px;
+        padding: 9px 0;
+      }
+
+      /* 6. Tombol simbol bawah ringkas */
+      .simbol-grid-2,
+      .simbol-grid-3 {
+        margin-top: 4px;
+        gap: 8px;
+      }
+
+      .btn-simbol {
+        padding: 8px 8px;
+      }
+
+      .simbol-ikon {
+        font-size: 22px;
+      }
+
+      .simbol-teks {
+        font-size: 13px;
+      }
+    }
+
+    /* ================= PENYEMPURNAAN FINAL INSPEKSI PORTRAIT & LANDSCAPE ================= */
+    @media (orientation: landscape) and (max-height: 540px) {
+      /* 9 kolom x 3 baris agar seluruh 26 huruf A-Z muat tanpa terpotong di layar tinggi 360px */
+      #screen-alfabet .alfabet-grid {
+        grid-template-columns: repeat(9, 1fr);
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      #screen-alfabet .huruf-item {
+        padding: 8px 0;
+        font-size: 18px;
+        border-radius: 12px;
+      }
+
+      /* Penyesuaian khusus kelompok 3 huruf (i vs l vs j) di layar landscape */
+      #screen-huruf-mirip .kartu-banding-wrap.tiga-kolom {
+        gap: 6px;
+      }
+
+      #screen-huruf-mirip .kartu-banding-wrap.tiga-kolom .kartu-huruf-mirip {
+        padding: 8px 4px;
+      }
+
+      #screen-huruf-mirip .kartu-banding-wrap.tiga-kolom .huruf-besar-banding {
+        font-size: 44px;
+      }
+
+      #screen-huruf-mirip .kartu-banding-wrap.tiga-kolom .jangkar-visual {
+        font-size: 10.5px;
+        line-height: 1.25;
+        padding: 4px;
+      }
+
+      /* Pemadatan kotak mikrofon + fallback mandiri agar tidak mendorong tombol bawah */
+      #screen-game #fallbackMandiriBox {
+        grid-column: 2;
+        margin-top: 4px;
+        padding: 6px 8px;
+      }
+
+      #screen-game .btn-mic {
+        width: 52px;
+        height: 52px;
+        font-size: 24px;
+        margin: 4px auto;
+      }
+    }
+
+    @media (orientation: portrait) and (max-height: 700px) {
+      /* Pemadatan kotak mikrofon + fallback mandiri pada layar portrait pendek */
+      #screen-game .btn-mic {
+        width: 58px;
+        height: 58px;
+        font-size: 26px;
+        margin: 6px auto;
+      }
+
+      #screen-game #fallbackMandiriBox {
+        margin-top: 6px;
+        padding: 8px;
+      }
+    }
+
+    /* ================= OPTIMASI UX SAAT KEYBOARD VIRTUAL HP MUNCUL ================= */
+    body.keyboard-terbuka header {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    body.keyboard-terbuka #screen-home {
+      justify-content: flex-start;
+      padding-top: 10px;
+    }
+
+    body.keyboard-terbuka #screen-home > div:first-child,
+    body.keyboard-terbuka #screen-home > h1,
+    body.keyboard-terbuka #screen-home > p.sub,
+    body.keyboard-terbuka #screen-home .menu-grid {
+      display: none !important;
+    }
+
+    body.keyboard-terbuka #screen-home .sapaan-box {
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    body.keyboard-terbuka #screen-home .input-nama {
+      margin-bottom: 8px;
+      padding: 12px;
+      font-size: 18px;
+      border-color: var(--biru-lembut);
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.22);
+    }
   </style>
 </head>
 <body>
@@ -1529,21 +2226,35 @@
     </div>
     <p class="sub" style="margin-bottom: 10px;">Sentuh kartu atau tekan ❓ untuk mendengar panduan</p>
 
-    <div class="pasangan-tabs" id="tabPasanganMirip">
+    <div class="pasangan-tabs" id="tabPasanganMirip" aria-label="Pilih kelompok huruf mirip">
       <button type="button" class="btn-filter aktif" onclick="pilihPasanganMirip(0, this)">b vs d</button>
       <button type="button" class="btn-filter" onclick="pilihPasanganMirip(1, this)">p vs q</button>
       <button type="button" class="btn-filter" onclick="pilihPasanganMirip(2, this)">m vs w</button>
       <button type="button" class="btn-filter" onclick="pilihPasanganMirip(3, this)">n vs u</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(4, this)">b vs p</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(5, this)">p vs d</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(6, this)">d vs q</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(7, this)">u vs v</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(8, this)">h vs n</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(9, this)">r vs n</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(10, this)">f vs t</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(11, this)">s vs z</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(12, this)">c vs e</button>
+      <button type="button" class="btn-filter" onclick="pilihPasanganMirip(13, this)">i vs l vs j</button>
     </div>
 
-    <div class="kartu-banding-wrap">
+    <div class="kartu-banding-wrap" id="wrapKartuBandingMirip">
       <div class="kartu-huruf-mirip kiri" id="kartuMiripKiri" onclick="dengarKartuMirip('kiri')">
         <div class="huruf-besar-banding" style="color:#1565C0;" id="miripHurufKiri">b</div>
-        <div class="jangkar-visual" style="color:#1565C0;" id="miripJangkarKiri">👍 Tangan Kiri: Perut di KANAN</div>
+        <div class="jangkar-visual" style="color:#1565C0;" id="miripJangkarKiri">👈 Tangan Kiri: Tiang dulu, perut di KANAN (seperti bola)</div>
+      </div>
+      <div class="kartu-huruf-mirip tengah" id="kartuMiripTengah" style="display:none;" onclick="dengarKartuMirip('tengah')">
+        <div class="huruf-besar-banding" style="color:#2E7D32;" id="miripHurufTengah">l</div>
+        <div class="jangkar-visual" style="color:#2E7D32;" id="miripJangkarTengah">📏 Tiang tinggi lurus tanpa titik</div>
       </div>
       <div class="kartu-huruf-mirip kanan" id="kartuMiripKanan" onclick="dengarKartuMirip('kanan')">
         <div class="huruf-besar-banding" style="color:#AD1457;" id="miripHurufKanan">d</div>
-        <div class="jangkar-visual" style="color:#AD1457;" id="miripJangkarKanan">👍 Tangan Kanan: Perut di KIRI</div>
+        <div class="jangkar-visual" style="color:#AD1457;" id="miripJangkarKanan">👉 Tangan Kanan: Perut di KIRI, tiang di kanan (seperti dadu)</div>
       </div>
     </div>
 
@@ -1557,8 +2268,9 @@
       <button type="button" class="btn-icon" id="btnDengarSoalMirip" style="background:#E3F2FD; border-color:#64B5F6;" onclick="putarSoalMirip()">
         🔊 Dengar Soal
       </button>
-      <div class="opsi-mirip-wrap">
+      <div class="opsi-mirip-wrap" id="wrapOpsiMirip">
         <button type="button" class="btn-opsi-mirip" id="btnOpsiMiripKiri" onclick="jawabKuisMirip('kiri')">b</button>
+        <button type="button" class="btn-opsi-mirip" id="btnOpsiMiripTengah" style="display:none;" onclick="jawabKuisMirip('tengah')">l</button>
         <button type="button" class="btn-opsi-mirip" id="btnOpsiMiripKanan" onclick="jawabKuisMirip('kanan')">d</button>
       </div>
       <div class="feedback-text" id="feedbackMirip"></div>
@@ -1589,13 +2301,16 @@
         Selamat! Kamu Hebat!
       </h2>
       <p id="teksSelamatMirip" style="margin: 0; font-size: 16px; color: #2C3E50; line-height: 1.6;">
-        Kamu sudah berhasil membedakan semua pasangan huruf mirip dengan sangat teliti!
+        Kamu sudah berhasil membedakan seluruh 14 kelompok huruf mirip dengan sangat teliti!
       </p>
       <div class="lencana-pasangan-wrap">
-        <span class="lencana-pasangan">✅ b vs d</span>
-        <span class="lencana-pasangan">✅ p vs q</span>
-        <span class="lencana-pasangan">✅ m vs w</span>
-        <span class="lencana-pasangan">✅ n vs u</span>
+        <span class="lencana-pasangan">✅ b-d &amp; p-q</span>
+        <span class="lencana-pasangan">✅ m-w &amp; n-u</span>
+        <span class="lencana-pasangan">✅ b-p &amp; p-d</span>
+        <span class="lencana-pasangan">✅ d-q &amp; u-v</span>
+        <span class="lencana-pasangan">✅ h-n &amp; r-n</span>
+        <span class="lencana-pasangan">✅ f-t &amp; s-z</span>
+        <span class="lencana-pasangan">✅ c-e &amp; i-l-j</span>
       </div>
       <div class="simbol-grid-2" style="margin-top: 8px;">
         <button type="button" class="btn-simbol simbol-ulang pilihan-akhir-kiri" onclick="ulangiDariAwalMirip()">
@@ -2191,12 +2906,53 @@
       bicara('Halo ' + nama + '! Ayo pilih kegiatan belajar atau bermain!');
     }
 
+    function aturStatusKeyboardHp(aktif) {
+      document.body.classList.toggle('keyboard-terbuka', Boolean(aktif));
+    }
+
+    (function pasangPengawasKeyboardHp() {
+      const inputEl = document.getElementById('inputNamaSiswa');
+      if (!inputEl) return;
+
+      inputEl.addEventListener('focus', () => {
+        aturStatusKeyboardHp(true);
+        setTimeout(() => {
+          inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 180);
+      });
+
+      inputEl.addEventListener('blur', () => {
+        setTimeout(() => aturStatusKeyboardHp(false), 120);
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inputEl.blur();
+          simpanNamaLokal();
+        }
+      });
+
+      if (window.visualViewport) {
+        const tinggiAwal = window.visualViewport.height;
+        window.visualViewport.addEventListener('resize', () => {
+          const sedangFokusInput = document.activeElement === inputEl;
+          const menyusutDrastis = window.visualViewport.height < tinggiAwal * 0.78;
+          aturStatusKeyboardHp(sedangFokusInput && menyusutDrastis);
+        });
+      }
+    })();
+
     function tampilkanInputNamaBaru() {
       const areaInput = document.getElementById('areaInputNamaBaru');
       const inputEl = document.getElementById('inputNamaSiswa');
       areaInput.style.display = 'block';
       inputEl.value = '';
+      aturStatusKeyboardHp(true);
       inputEl.focus();
+      setTimeout(() => {
+        inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 200);
       bicara('Silakan ketik nama panggilanmu ya!');
     }
 
@@ -2356,6 +3112,8 @@
 
       if (hasil.status === 'valid') {
         inputEl.value = hasil.nama;
+        inputEl.blur();
+        aturStatusKeyboardHp(false);
         localStorage.setItem('namaSiswaMembaca', hasil.nama);
         daftarkanProfilSiswa(hasil.nama);
         perbaruiTeksSapaan();
@@ -3662,6 +4420,162 @@
           jangkar: '🥤 Gelas terbuka di ATAS (seperti ular)',
           suara: 'Huruf u. Terbuka ke atas seperti gelas, seperti kata ular.'
         }
+      },
+      {
+        kode: 'b-p',
+        kiri: {
+          huruf: 'b',
+          lafalTts: 'bey',
+          jangkar: '⬆️ Tiang naik ke ATAS, perut di bawah kanan (seperti buku)',
+          suara: 'Huruf bey. Tiangnya menjulang ke atas dan perutnya di bawah kanan, seperti kata buku.'
+        },
+        kanan: {
+          huruf: 'p',
+          lafalTts: 'pey',
+          jangkar: '⬇️ Ekor turun ke BAWAH, kepala di atas kanan (seperti pensil)',
+          suara: 'Huruf pey. Ekornya turun ke bawah dan kepalanya di atas kanan, seperti kata pensil.'
+        }
+      },
+      {
+        kode: 'p-d',
+        kiri: {
+          huruf: 'p',
+          lafalTts: 'pey',
+          jangkar: '⬇️ Ekor turun di KIRI bawah, kepala di kanan (seperti pintu)',
+          suara: 'Huruf pey. Tiangnya turun ke bawah di sebelah kiri, kepalanya di kanan, seperti kata pintu.'
+        },
+        kanan: {
+          huruf: 'd',
+          lafalTts: 'dey',
+          jangkar: '⬆️ Perut di KIRI bawah, tiang naik di kanan (seperti daun)',
+          suara: 'Huruf dey. Perutnya di bawah kiri dan tiangnya menjulang ke atas di kanan, seperti kata daun.'
+        }
+      },
+      {
+        kode: 'd-q',
+        kiri: {
+          huruf: 'd',
+          lafalTts: 'dey',
+          jangkar: '⬆️ Perut di kiri, tiang naik ke ATAS kanan (seperti domba)',
+          suara: 'Huruf dey. Perutnya di kiri dan tiangnya naik ke atas di sebelah kanan, seperti kata domba.'
+        },
+        kanan: {
+          huruf: 'q',
+          lafalTts: 'ki',
+          jangkar: '⬇️ Kepala di kiri, ekor turun ke BAWAH kanan',
+          suara: 'Huruf ki. Kepalanya di kiri dan ekornya turun ke bawah di sebelah kanan.'
+        }
+      },
+      {
+        kode: 'u-v',
+        kiri: {
+          huruf: 'u',
+          lafalTts: 'u',
+          jangkar: '🥣 Bawahnya MELENGKUNG tumpul seperti mangkuk (seperti udang)',
+          suara: 'Huruf u. Bagian bawahnya melengkung lembut seperti mangkuk, seperti kata udang.'
+        },
+        kanan: {
+          huruf: 'v',
+          lafalTts: 'vey',
+          jangkar: '📐 Bawahnya LANCIP runcing seperti ujung panah (seperti vas)',
+          suara: 'Huruf vey. Bagian bawahnya lancip dan runcing seperti huruf vi, seperti kata vas.'
+        }
+      },
+      {
+        kode: 'h-n',
+        kiri: {
+          huruf: 'h',
+          lafalTts: 'ha',
+          jangkar: '🪑 Tiang kiri TINGGI menjulang ke atas (seperti kursi)',
+          suara: 'Huruf ha. Tiang sebelah kirinya tinggi menjulang seperti sandaran kursi, seperti kata harimau.'
+        },
+        kanan: {
+          huruf: 'n',
+          lafalTts: 'een',
+          jangkar: '🌉 Kedua kakinya PENDEK sama rata (seperti nanas)',
+          suara: 'Huruf een. Kedua kakinya pendek sama tinggi seperti jembatan kecil, seperti kata nanas.'
+        }
+      },
+      {
+        kode: 'r-n',
+        kiri: {
+          huruf: 'r',
+          lafalTts: 'eer',
+          jangkar: '🌱 Satu tiang dengan ranting kecil di ATAS kanan (seperti rusa)',
+          suara: 'Huruf eer. Hanya satu tiang dengan lengkungan pendek di atas kanan, seperti kata rusa.'
+        },
+        kanan: {
+          huruf: 'n',
+          lafalTts: 'een',
+          jangkar: '🌉 Melengkung penuh membentuk DUA kaki (seperti nasi)',
+          suara: 'Huruf een. Lengkungan atasnya turun sampai ke bawah membentuk dua kaki, seperti kata nasi.'
+        }
+      },
+      {
+        kode: 'f-t',
+        kiri: {
+          huruf: 'f',
+          lafalTts: 'eef',
+          jangkar: '☂️ Ujung atas MELENGKUNG seperti gagang payung (seperti foto)',
+          suara: 'Huruf eef. Bagian atasnya melengkung seperti gagang payung dan ada garis silang di tengah.'
+        },
+        kanan: {
+          huruf: 't',
+          lafalTts: 'tey',
+          jangkar: '✝️ Tiang atas LURUS tegak, palang di atas (seperti topi)',
+          suara: 'Huruf tey. Bagian atasnya lurus tegak tanpa lengkung payung, seperti kata topi.'
+        }
+      },
+      {
+        kode: 's-z',
+        kiri: {
+          huruf: 's',
+          lafalTts: 'ees',
+          jangkar: '🐍 Berkelok MELENGKUNG halus seperti ular (seperti sapi)',
+          suara: 'Huruf ees. Bentuknya berkelok melengkung halus tanpa sudut tajam, seperti ular dan sapi.'
+        },
+        kanan: {
+          huruf: 'z',
+          lafalTts: 'zet',
+          jangkar: '⚡ Garis lurus dengan SUDUT tajam zig-zag (seperti zebra)',
+          suara: 'Huruf zet. Garisnya lurus dan memiliki sudut lancip zig-zag, seperti kata zebra.'
+        }
+      },
+      {
+        kode: 'c-e',
+        kiri: {
+          huruf: 'c',
+          lafalTts: 'cey',
+          jangkar: '🌙 Lengkungan TERBUKA di kanan tanpa garis tengah (seperti cangkir)',
+          suara: 'Huruf cey. Bentuknya melengkung seperti bulan sabit yang terbuka di kanan, seperti kata cangkir.'
+        },
+        kanan: {
+          huruf: 'e',
+          lafalTts: 'ey',
+          jangkar: '🍥 Ada garis MENDATAR di tengah kepalanya (seperti ember)',
+          suara: 'Huruf ey. Di bagian tengahnya ada garis mendatar yang menutup kepalanya, seperti kata ember.'
+        }
+      },
+      {
+        kode: 'i-l-j',
+        kiri: {
+          huruf: 'i',
+          lafalTts: 'i',
+          jangkar: '📍 Tiang PENDEK dengan satu TITIK di atasnya (seperti ikan)',
+          suara: 'Huruf i. Tiangnya pendek dan punya satu titik di atas kepalanya, seperti kata ikan.'
+        },
+        tengah: {
+          huruf: 'l',
+          lafalTts: 'eel',
+          jangkar: '📏 Tiang TINGGI lurus tanpa titik dan tanpa kait (seperti lemari)',
+          suara: 'Huruf eel. Tiangnya tinggi menjulang lurus tanpa titik di atas, seperti kata lemari.'
+        },
+        kanan: {
+          huruf: 'j',
+          lafalTts: 'jey',
+          jangkar: '🪝 Ada TITIK di atas dan ekor KAIT di bawah (seperti jeruk)',
+          suara: 'Huruf jey. Punya titik di atas dan ekornya melengkung ke bawah seperti kail pancing, seperti kata jeruk.'
+        }
       }
     ];
 
@@ -3675,8 +4589,13 @@
 
     let turPanduanMiripAktif = false;
 
+    function daftarSisiPasanganAktif() {
+      const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      return pasangan && pasangan.tengah ? ['kiri', 'tengah', 'kanan'] : ['kiri', 'kanan'];
+    }
+
     function bersihkanVisualOpsiMirip() {
-      ['btnOpsiMiripKiri', 'btnOpsiMiripKanan'].forEach(id => {
+      ['btnOpsiMiripKiri', 'btnOpsiMiripTengah', 'btnOpsiMiripKanan'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.classList.remove('jawaban-benar-visual', 'jawaban-redup-visual', 'jawaban-salah-visual');
@@ -3687,17 +4606,22 @@
     function setFokusLangkahMirip(mode) {
       const btnDengar = document.getElementById('btnDengarSoalMirip');
       const opsiKiri = document.getElementById('btnOpsiMiripKiri');
+      const opsiTengah = document.getElementById('btnOpsiMiripTengah');
       const opsiKanan = document.getElementById('btnOpsiMiripKanan');
       if (!btnDengar || !opsiKiri || !opsiKanan) return;
 
       btnDengar.classList.remove('siap-dengar-soal');
       opsiKiri.classList.remove('simulasi-pilih-kiri');
+      if (opsiTengah) opsiTengah.classList.remove('simulasi-pilih-kanan');
       opsiKanan.classList.remove('simulasi-pilih-kanan');
 
       if (mode === 'dengar') {
         btnDengar.classList.add('siap-dengar-soal');
       } else if (mode === 'pilih') {
         opsiKiri.classList.add('simulasi-pilih-kiri');
+        if (opsiTengah && opsiTengah.style.display !== 'none') {
+          opsiTengah.classList.add('simulasi-pilih-kanan');
+        }
         opsiKanan.classList.add('simulasi-pilih-kanan');
       }
     }
@@ -3711,13 +4635,13 @@
         btnTanya.setAttribute('aria-label', 'Sedang menjelaskan panduan');
       } else {
         btnTanya.classList.remove('aktif-bicara');
-        btnTanya.innerText = '❓';
+        btnTanya.innerText = '﹖';
         btnTanya.setAttribute('aria-label', 'Dengar panduan cara bermain');
       }
     }
 
     function bersihkanSorotMirip() {
-      ['kartuMiripKiri', 'kartuMiripKanan', 'boxKuisMirip', 'btnDengarSoalMirip', 'btnOpsiMiripKiri', 'btnOpsiMiripKanan', 'btnTanyaMirip'].forEach(id => {
+      ['kartuMiripKiri', 'kartuMiripTengah', 'kartuMiripKanan', 'boxKuisMirip', 'btnDengarSoalMirip', 'btnOpsiMiripKiri', 'btnOpsiMiripTengah', 'btnOpsiMiripKanan', 'btnTanyaMirip'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('sorot-blok-suara', 'aktif-bicara');
       });
@@ -3751,17 +4675,29 @@
       turPanduanMiripAktif = true;
       const pasanganSaatIni = idxPasanganMirip;
       const pasangan = DATA_HURUF_MIRIP[pasanganSaatIni];
+      const adaTengah = Boolean(pasangan.tengah);
       aturStatusTombolTanyaMirip(true);
 
       const langkahTur = [
         {
           elemen: ['kartuMiripKiri'],
-          teks: 'Perhatikan kotak biru di sebelah kiri! Ini huruf ' + pasangan.kiri.huruf + '. ' + pasangan.kiri.suara,
+          teks: 'Perhatikan kotak biru di sebelah kiri! Ini huruf ' + (pasangan.kiri.lafalTts || pasangan.kiri.huruf) + '. ' + pasangan.kiri.suara,
           suara: { pitch: 1.22, rate: 0.86 }
-        },
+        }
+      ];
+
+      if (adaTengah) {
+        langkahTur.push({
+          elemen: ['kartuMiripTengah'],
+          teks: 'Lihat kotak hijau di tengah! Ini huruf ' + (pasangan.tengah.lafalTts || pasangan.tengah.huruf) + '. ' + pasangan.tengah.suara,
+          suara: { pitch: 1.18, rate: 0.86 }
+        });
+      }
+
+      langkahTur.push(
         {
           elemen: ['kartuMiripKanan'],
-          teks: 'Sekarang lihat kotak merah muda di sebelah kanan! Ini huruf ' + pasangan.kanan.huruf + '. ' + pasangan.kanan.suara,
+          teks: 'Sekarang lihat kotak merah muda di sebelah kanan! Ini huruf ' + (pasangan.kanan.lafalTts || pasangan.kanan.huruf) + '. ' + pasangan.kanan.suara,
           suara: { pitch: 1.15, rate: 0.86 }
         },
         {
@@ -3770,11 +4706,11 @@
           suara: { pitch: 1.08, rate: 0.88 }
         },
         {
-          elemen: ['btnOpsiMiripKiri', 'btnOpsiMiripKanan'],
+          elemen: adaTengah ? ['btnOpsiMiripKiri', 'btnOpsiMiripTengah', 'btnOpsiMiripKanan'] : ['btnOpsiMiripKiri', 'btnOpsiMiripKanan'],
           teks: 'Lalu sentuh salah satu huruf besar di bawah ini sesuai suara yang kamu dengar. Ayo kita mulai!',
           suara: { pitch: 1.25, rate: 0.90 }
         }
-      ];
+      );
 
       function jalankanLangkah(idx) {
         const masihDiLayar = document.getElementById('screen-huruf-mirip').classList.contains('active');
@@ -3813,9 +4749,15 @@
     }
 
     function perbaruiTabPasanganMirip() {
+      let tabAktifEl = null;
       document.querySelectorAll('#tabPasanganMirip .btn-filter').forEach((b, i) => {
-        b.classList.toggle('aktif', i === idxPasanganMirip);
+        const aktif = i === idxPasanganMirip;
+        b.classList.toggle('aktif', aktif);
+        if (aktif) tabAktifEl = b;
       });
+      if (tabAktifEl && typeof tabAktifEl.scrollIntoView === 'function') {
+        tabAktifEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
       const btnLanjut = document.getElementById('btnLanjutMirip');
       if (btnLanjut) {
         const diHalamanTerakhir = idxPasanganMirip >= DATA_HURUF_MIRIP.length - 1;
@@ -3850,20 +4792,44 @@
     function muatPasanganMirip(putarSuara) {
       batalkanTimerMirip();
       const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
+      const adaTengah = Boolean(pasangan.tengah);
+
+      const wrapKartu = document.getElementById('wrapKartuBandingMirip');
+      const wrapOpsi = document.getElementById('wrapOpsiMirip');
+      const kartuTengah = document.getElementById('kartuMiripTengah');
+      const btnOpsiTengah = document.getElementById('btnOpsiMiripTengah');
+
+      if (wrapKartu) wrapKartu.classList.toggle('tiga-kolom', adaTengah);
+      if (wrapOpsi) wrapOpsi.classList.toggle('tiga-kolom', adaTengah);
+      if (kartuTengah) kartuTengah.style.display = adaTengah ? '' : 'none';
+      if (btnOpsiTengah) btnOpsiTengah.style.display = adaTengah ? '' : 'none';
+
       document.getElementById('miripHurufKiri').innerText = pasangan.kiri.huruf;
       document.getElementById('miripJangkarKiri').innerText = pasangan.kiri.jangkar;
+      if (adaTengah) {
+        document.getElementById('miripHurufTengah').innerText = pasangan.tengah.huruf;
+        document.getElementById('miripJangkarTengah').innerText = pasangan.tengah.jangkar;
+      }
       document.getElementById('miripHurufKanan').innerText = pasangan.kanan.huruf;
       document.getElementById('miripJangkarKanan').innerText = pasangan.kanan.jangkar;
 
       document.getElementById('btnOpsiMiripKiri').innerText = pasangan.kiri.huruf;
+      if (adaTengah && btnOpsiTengah) {
+        btnOpsiTengah.innerText = pasangan.tengah.huruf;
+      }
       document.getElementById('btnOpsiMiripKanan').innerText = pasangan.kanan.huruf;
       document.getElementById('feedbackMirip').innerText = '';
 
-      // Siapkan 2 soal (1 untuk huruf kiri, 1 untuk huruf kanan) dalam urutan acak
-      antreanSoalMirip = Math.random() < 0.5 ? ['kiri', 'kanan'] : ['kanan', 'kiri'];
+      // Acak urutan seluruh huruf dalam kelompok ini (2 soal untuk 2 huruf, 3 soal untuk 3 huruf)
+      const daftarSisi = daftarSisiPasanganAktif();
+      for (let i = daftarSisi.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [daftarSisi[i], daftarSisi[j]] = [daftarSisi[j], daftarSisi[i]];
+      }
+      antreanSoalMirip = daftarSisi;
       tahapSoalMirip = 1;
       targetKuisMirip = antreanSoalMirip[0];
-      document.getElementById('progresMirip').innerText = 'Soal 1 dari 2';
+      document.getElementById('progresMirip').innerText = 'Soal 1 dari ' + antreanSoalMirip.length;
 
       if (putarSuara) {
         putarSoalMirip();
@@ -3878,41 +4844,48 @@
       const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
       const fb = document.getElementById('feedbackMirip');
       fb.style.color = '#455A64';
-      fb.innerText = '🔄 Ayo ulangi pasangan ' + pasangan.kiri.huruf + ' dan ' + pasangan.kanan.huruf + '!';
+      const labelKelompok = pasangan.tengah
+        ? (pasangan.kiri.huruf + ', ' + pasangan.tengah.huruf + ', dan ' + pasangan.kanan.huruf)
+        : (pasangan.kiri.huruf + ' dan ' + pasangan.kanan.huruf);
+      fb.innerText = '🔄 Ayo ulangi kelompok ' + labelKelompok + '!';
       const targetObj = pasangan[targetKuisMirip];
       bicara('Ayo coba lagi ya. Yang mana huruf ' + (targetObj.lafalTts || lafalHurufTts(targetObj.huruf)) + '?');
     }
 
     function navigasiHurufMirip(arah) {
       const targetIdx = idxPasanganMirip + arah;
-      if (targetIdx >= DATA_HURUF_MIRIP.length) return;
+      if (targetIdx < 0 || targetIdx >= DATA_HURUF_MIRIP.length) return;
       batalkanTimerMirip();
-      idxPasanganMirip = (targetIdx + DATA_HURUF_MIRIP.length) % DATA_HURUF_MIRIP.length;
+      idxPasanganMirip = targetIdx;
       perbaruiTabPasanganMirip();
       muatPasanganMirip(false);
 
       const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
-      const awalan = arah === 1 ? 'Lanjut pasangan ' : 'Kembali ke pasangan ';
+      const awalan = arah === 1 ? 'Lanjut kelompok ' : 'Kembali ke kelompok ';
       const lafalKiri = pasangan.kiri.lafalTts || lafalHurufTts(pasangan.kiri.huruf);
       const lafalKanan = pasangan.kanan.lafalTts || lafalHurufTts(pasangan.kanan.huruf);
+      const sebutanKelompok = pasangan.tengah
+        ? (lafalKiri + ', ' + (pasangan.tengah.lafalTts || lafalHurufTts(pasangan.tengah.huruf)) + ', dan ' + lafalKanan)
+        : (lafalKiri + ' dan ' + lafalKanan);
       const targetObj = pasangan[targetKuisMirip];
       const lafalTarget = targetObj.lafalTts || lafalHurufTts(targetObj.huruf);
-      bicara(awalan + lafalKiri + ' dan ' + lafalKanan + '. Yang mana huruf ' + lafalTarget + '?');
+      bicara(awalan + sebutanKelompok + '. Yang mana huruf ' + lafalTarget + '?');
     }
 
     function dengarKartuMirip(sisi) {
       batalkanTimerMirip();
-      const idKartu = sisi === 'kiri' ? 'kartuMiripKiri' : 'kartuMiripKanan';
-      const kartuEl = document.getElementById(idKartu);
+      const mapId = { kiri: 'kartuMiripKiri', tengah: 'kartuMiripTengah', kanan: 'kartuMiripKanan' };
+      const kartuEl = document.getElementById(mapId[sisi]);
       if (kartuEl) kartuEl.classList.add('sorot-blok-suara');
 
       const data = DATA_HURUF_MIRIP[idxPasanganMirip][sisi];
+      if (!data) return;
       bicara(data.suara, () => {
         if (kartuEl) kartuEl.classList.remove('sorot-blok-suara');
         if (document.getElementById('screen-huruf-mirip').classList.contains('active')) {
           setFokusLangkahMirip('dengar');
         }
-      }, { pitch: sisi === 'kiri' ? 1.2 : 1.12, rate: 0.86 });
+      }, { pitch: sisi === 'kiri' ? 1.2 : (sisi === 'tengah' ? 1.16 : 1.12), rate: 0.86 });
     }
 
     function putarSoalMirip() {
@@ -3928,24 +4901,32 @@
       const pasangan = DATA_HURUF_MIRIP[idxPasanganMirip];
       const fb = document.getElementById('feedbackMirip');
       const dataTarget = pasangan[targetKuisMirip];
-      const btnDipilih = document.getElementById(pilihanSisi === 'kiri' ? 'btnOpsiMiripKiri' : 'btnOpsiMiripKanan');
-      const btnLainnya = document.getElementById(pilihanSisi === 'kiri' ? 'btnOpsiMiripKanan' : 'btnOpsiMiripKiri');
+      const totalSoal = antreanSoalMirip.length;
+      const mapBtnId = { kiri: 'btnOpsiMiripKiri', tengah: 'btnOpsiMiripTengah', kanan: 'btnOpsiMiripKanan' };
+      const btnDipilih = document.getElementById(mapBtnId[pilihanSisi]);
 
       if (pilihanSisi === targetKuisMirip) {
         batalkanTimerMirip();
         setFokusLangkahMirip('none');
-        if (btnDipilih) btnDipilih.classList.add('jawaban-benar-visual');
-        if (btnLainnya) btnLainnya.classList.add('jawaban-redup-visual');
+        Object.keys(mapBtnId).forEach(sisi => {
+          const el = document.getElementById(mapBtnId[sisi]);
+          if (!el || el.style.display === 'none') return;
+          if (sisi === pilihanSisi) {
+            el.classList.add('jawaban-benar-visual');
+          } else {
+            el.classList.add('jawaban-redup-visual');
+          }
+        });
 
         sedangTransisiMirip = true;
         mainkanSfx('benar');
         const pasanganSaatIni = idxPasanganMirip;
 
-        // Jika baru soal ke-1 dari 2 -> lanjut ke huruf kedua pada pasangan yang sama
-        if (tahapSoalMirip < 2) {
+        // Jika masih ada soal berikutnya pada kelompok yang sama
+        if (tahapSoalMirip < totalSoal) {
           fb.style.color = '#2E7D32';
           fb.innerText = '🌟 Tepat! Itu huruf "' + dataTarget.huruf + '"!';
-          catatKeServer('Bedakan Huruf Mirip', pasangan.kode + ' (Target: ' + dataTarget.huruf + ')', 'Tepat (1/2)');
+          catatKeServer('Bedakan Huruf Mirip', pasangan.kode + ' (Target: ' + dataTarget.huruf + ')', 'Tepat (' + tahapSoalMirip + '/' + totalSoal + ')');
 
           bicara('Tepat sekali! Itu huruf ' + (dataTarget.lafalTts || dataTarget.huruf) + '.', () => {
             if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
@@ -3958,9 +4939,9 @@
               if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
               if (idxPasanganMirip !== pasanganSaatIni) return;
 
-              tahapSoalMirip = 2;
-              targetKuisMirip = antreanSoalMirip[1];
-              document.getElementById('progresMirip').innerText = 'Soal 2 dari 2';
+              tahapSoalMirip++;
+              targetKuisMirip = antreanSoalMirip[tahapSoalMirip - 1];
+              document.getElementById('progresMirip').innerText = 'Soal ' + tahapSoalMirip + ' dari ' + totalSoal;
               fb.innerText = '';
               putarSoalMirip();
             }, 900);
@@ -3968,16 +4949,22 @@
           return;
         }
 
-        // Jika soal ke-2 juga benar -> LULUS sesi pasangan ini
+        // Jika seluruh soal pada kelompok ini sudah benar -> LULUS sesi kelompok ini
         const pujian = buatPujianPersonal('bedakan', pasangan.kode);
         const adalahPasanganTerakhir = pasanganSaatIni >= DATA_HURUF_MIRIP.length - 1;
         const lafalKiriLolos = pasangan.kiri.lafalTts || lafalHurufTts(pasangan.kiri.huruf);
         const lafalKananLolos = pasangan.kanan.lafalTts || lafalHurufTts(pasangan.kanan.huruf);
+        const sebutanLolos = pasangan.tengah
+          ? (lafalKiriLolos + ', ' + (pasangan.tengah.lafalTts || lafalHurufTts(pasangan.tengah.huruf)) + ', dan ' + lafalKananLolos)
+          : (lafalKiriLolos + ' dan ' + lafalKananLolos);
+        const labelKodeTeks = pasangan.tengah
+          ? (pasangan.kiri.huruf + ' vs ' + pasangan.tengah.huruf + ' vs ' + pasangan.kanan.huruf)
+          : (pasangan.kiri.huruf + ' vs ' + pasangan.kanan.huruf);
 
         if (adalahPasanganTerakhir) {
           fb.style.color = '#2E7D32';
-          fb.innerText = '🏆 Selamat! Semua sesi huruf mirip telah lolos!';
-          catatKeServer('Bedakan Huruf Mirip', 'Semua Pasangan (b-d s.d. n-u)', 'Tamat Semua Sesi');
+          fb.innerText = '🏆 Selamat! Semua 14 kelompok huruf mirip telah lolos!';
+          catatKeServer('Bedakan Huruf Mirip', 'Semua Kelompok (b-d s.d. i-l-j)', 'Tamat Semua Sesi');
 
           timerLanjutMirip = setTimeout(() => {
             timerLanjutMirip = null;
@@ -3990,10 +4977,10 @@
         }
 
         fb.style.color = '#2E7D32';
-        fb.innerText = '🎉 Lolos ' + pasangan.kiri.huruf + ' vs ' + pasangan.kanan.huruf + '! Lanjut otomatis...';
-        catatKeServer('Bedakan Huruf Mirip', pasangan.kode, 'Lolos Sesi (2/2)');
+        fb.innerText = '🎉 Lolos ' + labelKodeTeks + '! Lanjut otomatis...';
+        catatKeServer('Bedakan Huruf Mirip', pasangan.kode, 'Lolos Sesi (' + totalSoal + '/' + totalSoal + ')');
 
-        const ucapanLolos = pujian.suara + ' Kamu sudah bisa membedakan huruf ' + lafalKiriLolos + ' dan ' + lafalKananLolos + '. Ayo lanjut ke pasangan berikutnya!';
+        const ucapanLolos = pujian.suara + ' Kamu sudah bisa membedakan huruf ' + sebutanLolos + '. Ayo lanjut ke kelompok berikutnya!';
         bicara(ucapanLolos, () => {
           if (!document.getElementById('screen-huruf-mirip').classList.contains('active')) return;
           if (idxPasanganMirip !== pasanganSaatIni) return;
@@ -4030,7 +5017,7 @@
         const lafalBenar = dataTarget.lafalTts || dataTarget.huruf;
         fb.style.color = '#D84315';
         fb.innerText = '🌱 Itu huruf "' + dataSalah.huruf + '". Cari huruf "' + dataTarget.huruf + '" ya!';
-        bicara('Itu huruf ' + lafalSalah + '. Perhatikan arahnya, coba cari huruf ' + lafalBenar + ' ya!', null, { pitch: 1.05, rate: 0.85 });
+        bicara('Itu huruf ' + lafalSalah + '. Perhatikan bentuknya, coba cari huruf ' + lafalBenar + ' ya!', null, { pitch: 1.05, rate: 0.85 });
         catatKeServer('Bedakan Huruf Mirip', pasangan.kode + ' (Target: ' + dataTarget.huruf + ')', 'Tertukar ke ' + dataSalah.huruf);
       }
     }
@@ -4048,7 +5035,7 @@
 
       if (judulEl) judulEl.innerText = 'Selamat' + sapaanNama + '! Kamu Hebat!';
       if (teksEl) {
-        teksEl.innerText = 'Luar biasa! Kamu sudah berhasil menamatkan seluruh latihan membedakan huruf mirip (b-d, p-q, m-w, dan n-u)!';
+        teksEl.innerText = 'Luar biasa! Kamu sudah berhasil menamatkan seluruh 14 kelompok latihan membedakan huruf mirip!';
       }
 
       // Bangun 55 partikel konfeti & bintang warna-warni di seluruh layar
@@ -4382,6 +5369,7 @@
       }
 
       const wrap = document.getElementById('pilihanGame');
+      wrap.style.display = '';
       wrap.innerHTML = '';
       acakArray(opsi).forEach(teks => {
         const btn = document.createElement('button');
@@ -4395,10 +5383,82 @@
         jedaSorotSusunKata = setTimeout(() => {
           jedaSorotSusunKata = null;
           if (document.getElementById('screen-game')?.classList.contains('active')) {
+            putarInstruksiSoalBaruSusunKata(aktifkanSorotOtomatis === 'ulang' ? 'ulang' : 'baru');
+          }
+        }, 320);
+      }
+    }
+
+    var antreanIndeksSoalBaruGame = [];
+    var indeksSoalBaruGameTerakhir = -1;
+
+    function putarInstruksiSoalBaruSusunKata(mode) {
+      hentikanSorotanSusunKata();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? nama + ', ' : '';
+      const panggilanAkhir = nama ? ', ' + nama : '';
+
+      const bankUcapan = (mode === 'ulang') ? [
+        'Yuk kita ulangi lagi' + panggilanAkhir + '! Lihat gambarnya lalu susun suku katanya ya!',
+        'Ayo coba lagi ' + sapaan + 'perhatikan gambar di atas dan pilih potongan kata yang tepat!',
+        'Semangat mengulang' + panggilanAkhir + '! Sentuh suku kata yang sesuai dengan gambarnya ya!'
+      ] : [
+        'Wah, ada gambar baru nih' + panggilanAkhir + '! Yuk susun suku katanya menjadi nama benda di atas!',
+        'Sekarang giliran gambar berikutnya' + panggilanAkhir + '! Coba pilih potongan kata yang tepat ya!',
+        'Ayo ' + sapaan + 'lihat gambar baru ini! Tekan Dengar Petunjuk atau langsung susun suku katanya!',
+        'Gambar baru sudah muncul' + panggilanAkhir + '! Kira-kira apa nama gambar di atas ya? Yuk susun!',
+        'Siap tantangan berikutnya' + panggilanAkhir + '? Perhatikan gambarnya lalu rangkai suku katanya di kotak!',
+        'Yuk tebak nama gambar baru ini' + panggilanAkhir + ', lalu sentuh potongan katanya secara berurutan!',
+        'Hebat, lanjut ke gambar baru' + panggilanAkhir + '! Ayo susun potongan huruf di bawah ini ya!',
+        'Coba lihat baik-baik gambar di layar ini' + panggilanAkhir + ', lalu pilih suku kata pertamanya!'
+      ];
+
+      let idx = 0;
+      if (mode === 'ulang') {
+        idx = Math.floor(Math.random() * bankUcapan.length);
+      } else {
+        if (antreanIndeksSoalBaruGame.length === 0) {
+          const urutan = Array.from({ length: bankUcapan.length }, (_, i) => i);
+          for (let i = urutan.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [urutan[i], urutan[j]] = [urutan[j], urutan[i]];
+          }
+          if (urutan[0] === indeksSoalBaruGameTerakhir && urutan.length > 1) {
+            urutan.push(urutan.shift());
+          }
+          antreanIndeksSoalBaruGame.push(...urutan);
+        }
+        idx = antreanIndeksSoalBaruGame.shift();
+        indeksSoalBaruGameTerakhir = idx;
+      }
+
+      aturFokusHeroGame('hero');
+      const btnPetunjuk = document.getElementById('btnPetunjukGame');
+      if (btnPetunjuk) btnPetunjuk.classList.add('sorot-petunjuk-aktif');
+
+      const indeksSoalSaatIni = idxGame;
+      bicara(bankUcapan[idx], () => {
+        if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+        if (idxGame !== indeksSoalSaatIni) return;
+        if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+
+        jedaSorotSusunKata = setTimeout(() => {
+          jedaSorotSusunKata = null;
+          if (!jawabanUser.some(val => val !== '')) {
+            mulaiEstafetTombolSusunKata();
+          }
+          jadwalkanPengingatDiamSusunKata(11500);
+        }, 280);
+      }, { pitch: 1.13, rate: 0.88 });
+
+      if (!audioAktif) {
+        jedaSorotSusunKata = setTimeout(() => {
+          if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+          if (document.getElementById('screen-game')?.classList.contains('active')) {
             mulaiEstafetTombolSusunKata();
             jadwalkanPengingatDiamSusunKata(11500);
           }
-        }, 450);
+        }, 500);
       }
     }
 
@@ -4457,18 +5517,14 @@
     }
 
     function resetSlot(idx) {
-      if (timerCekSusun) {
-        clearTimeout(timerCekSusun);
-        timerCekSusun = null;
-      }
-      sedangMenungguCekGame = false;
-
       jawabanUser[idx] = '';
       const slotEl = document.getElementById('slot-' + idx);
       slotEl.innerText = '?';
       slotEl.classList.remove('terisi');
       document.getElementById('feedbackGame').innerText = '';
       document.getElementById('voiceBoxGame').style.display = 'none';
+      const pilihanWrap = document.getElementById('pilihanGame');
+      if (pilihanWrap) pilihanWrap.style.display = '';
     }
 
     function cekJawabanGame() {
@@ -4477,12 +5533,12 @@
       const benar = jawabanUser.every((val, i) => val === soal.suku[i]);
 
       if (benar) {
-        mainkanSfx('benar');
-        const pujian = buatPujianPersonal('susun', soal.kata);
         fb.style.color = '#2E7D32';
-        fb.innerText = pujian.teks;
-        bicara(pujian.suara + ' Sekarang tekan mikrofon untuk mengucapkan.');
+        fb.innerText = '🌟 Luar Biasa! Ini kata: ' + soal.kata;
+        bicara('Luar biasa! Ini kata ' + soal.kata + '. Sekarang tekan tombol mikrofon dan ucapkan ' + soal.kata);
 
+        const pilihanWrap = document.getElementById('pilihanGame');
+        if (pilihanWrap) pilihanWrap.style.display = 'none';
         document.getElementById('voiceBoxGame').style.display = 'block';
         const btnMic = document.getElementById('btnMicGame');
         btnMic.innerText = '🎤';
@@ -4601,20 +5657,17 @@
     }
 
     function cobaLagiGame() {
-      muatSoalGame();
-      bicara('Ayo coba lagi kata ' + soalGame[idxGame].kata);
+      muatSoalGame('ulang');
     }
 
     function soalSebelumnya() {
       idxGame = (idxGame - 1 + soalGame.length) % soalGame.length;
-      muatSoalGame();
-      bicara('Kembali');
+      muatSoalGame(true);
     }
 
     function soalBerikutnya() {
       idxGame = (idxGame + 1) % soalGame.length;
-      muatSoalGame();
-      bicara('Lanjut');
+      muatSoalGame(true);
     }
   </script>
 </body>
