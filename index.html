@@ -3421,6 +3421,42 @@
         }
       });
 
+      // Jembatan ketukan khusus Android WebView agar tombol & kartu selalu merespons sentuhan
+      let sentuhAwalX = 0;
+      let sentuhAwalY = 0;
+      let targetSentuhWebView = null;
+
+      document.addEventListener('click', (e) => {
+        const elKlik = e.target.closest('button, [onclick], .huruf-item, .suku-box, .slot, .sapaan-box, .chip-profil');
+        if (elKlik) {
+          elKlik.dataset.klikBaruSaja = '1';
+          setTimeout(() => { delete elKlik.dataset.klikBaruSaja; }, 320);
+        }
+      }, true);
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        sentuhAwalX = e.touches[0].clientX;
+        sentuhAwalY = e.touches[0].clientY;
+        targetSentuhWebView = e.target.closest('button, [onclick], .huruf-item, .suku-box, .slot, .sapaan-box, .chip-profil');
+      }, { passive: true, capture: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!targetSentuhWebView || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = Math.abs(e.changedTouches[0].clientX - sentuhAwalX);
+        const dy = Math.abs(e.changedTouches[0].clientY - sentuhAwalY);
+        const kandidat = targetSentuhWebView;
+        targetSentuhWebView = null;
+
+        if (dx < 14 && dy < 14 && kandidat.tagName !== 'INPUT' && kandidat.tagName !== 'TEXTAREA') {
+          setTimeout(() => {
+            if (!kandidat.dataset.klikBaruSaja && document.body.contains(kandidat)) {
+              kandidat.click();
+            }
+          }, 65);
+        }
+      }, { passive: true, capture: true });
+
       const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
       if (!sedangDiGas && GAS_API_URL.startsWith('https://')) {
         fetch(GAS_API_URL + '?api=1')
@@ -3914,12 +3950,16 @@
     }
 
     function bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg) {
-      if (!('speechSynthesis' in window)) {
+      const adaAppInventor = (typeof window.AppInventor !== 'undefined' && window.AppInventor && typeof window.AppInventor.setWebViewString === 'function');
+      if (adaAppInventor) {
         try {
-          if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
-            window.AppInventor.setWebViewString('TTS:' + teksTegas);
-          }
+          window.AppInventor.setWebViewString('TTS:' + teksTegas);
         } catch (e) {}
+        setTimeout(selesaikan, Math.max(1800, teksTegas.length * 85 + 700));
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
         setTimeout(selesaikan, cfg.durasiFallback || 3000);
         return;
       }
@@ -3941,25 +3981,23 @@
           ucapan.volume = 1.0;
           const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
           ucapan.rate = Math.min(1.02, rateDasar);
+
+          if (modeSuaraPilihan === 'pria') {
+            const namaVoice = (voiceId && voiceId.name ? voiceId.name : '').toLowerCase();
+            const sudahVoicePria = namaVoice.includes('ardi') || namaVoice.includes('male') || namaVoice.includes('pria');
+            ucapan.pitch = sudahVoicePria ? 0.96 : 0.68;
+          } else {
+            ucapan.pitch = cfg.pitch || 1.07;
+          }
+
           ucapan.onend = selesaikan;
           ucapan.onerror = selesaikan;
           window.speechSynthesis.speak(ucapan);
         } catch (e) {
           selesaikan();
         }
-
-        if (modeSuaraPilihan === 'pria') {
-          const namaVoice = (voiceId && voiceId.name ? voiceId.name : '').toLowerCase();
-          const sudahVoicePria = namaVoice.includes('ardi') || namaVoice.includes('male') || namaVoice.includes('pria');
-          ucapan.pitch = sudahVoicePria ? 0.96 : 0.68;
-        } else {
-          ucapan.pitch = cfg.pitch || 1.07;
-        }
-
-        ucapan.onend = selesaikan;
-        ucapan.onerror = selesaikan;
         try {
-          window.speechSynthesis.speak(ucapan);
+          void 0;
         } catch (e) {
           selesaikan();
         }
