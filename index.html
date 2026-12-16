@@ -2623,6 +2623,24 @@
         <button type="button" class="btn-icon" onclick="tutupModalPanduan()">✖ Tutup</button>
       </div>
 
+      <div class="panduan-item" style="border-left-color: #2563EB; background: #F0F7FF;">
+        <strong>🎙️ Pilihan Gaya Suara Pembimbing (Tanpa Setting HP)</strong>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+          <button type="button" id="btnModeSuaraAlami" class="btn-mode aktif" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('hybrid')">
+            🎙️ Suara Wanita Alami
+          </button>
+          <button type="button" id="btnModeSuaraLokal" class="btn-mode" style="font-size: 13px; padding: 8px 12px;" onclick="ubahModeSuara('lokal')">
+            📱 Suara Perangkat
+          </button>
+          <button type="button" class="btn-icon" style="font-size: 13px; padding: 8px 12px; background: #E3F2FD; border-color: #64B5F6;" onclick="tesSuaraPanduan()">
+            🔊 Tes Suara
+          </button>
+        </div>
+        <div id="statusModeSuaraTeks" style="font-size: 12.5px; color: #3A506B; margin-top: 6px;">
+          Aktif: Suara wanita lembut otomatis (beralih otomatis ke suara perangkat saat offline).
+        </div>
+      </div>
+
       <div class="panduan-item">
         <strong>1. Prinsip Ramah Disleksia</strong>
         Latar krem lembut (#FAF6E9) mencegah silau kontras tinggi, font <em>Andika</em> menjaga bentuk huruf konsisten dengan tulisan tangan sekolah, dan jarak antarhuruf direnggangkan agar huruf mirip (seperti b–d) lebih mudah dibedakan.
@@ -3255,6 +3273,7 @@
     }
 
     function bukaModalPanduan() {
+      perbaruiTampilanPilihanSuara();
       document.getElementById('modalPanduan').classList.add('aktif');
     }
 
@@ -3614,6 +3633,47 @@
 
     let suaraIndonesiaTerpilih = null;
     let idAntreanBicara = 0;
+    let modeSuaraPilihan = localStorage.getItem('modeSuaraMembaca') || 'hybrid';
+    const cacheAudioCloudTts = new Map();
+    let pemutarAudioCloud = null;
+
+    function perbaruiTampilanPilihanSuara() {
+      const btnAlami = document.getElementById('btnModeSuaraAlami');
+      const btnLokal = document.getElementById('btnModeSuaraLokal');
+      const infoEl = document.getElementById('statusModeSuaraTeks');
+      const isHybrid = modeSuaraPilihan === 'hybrid';
+      if (btnAlami) btnAlami.classList.toggle('aktif', isHybrid);
+      if (btnLokal) btnLokal.classList.toggle('aktif', !isHybrid);
+      if (infoEl) {
+        infoEl.innerText = isHybrid
+          ? 'Aktif: Suara wanita lembut otomatis (beralih otomatis ke suara perangkat saat offline).'
+          : 'Aktif: Suara bawaan perangkat (100% hemat data & bekerja tanpa internet).';
+      }
+    }
+
+    function ubahModeSuara(mode) {
+      modeSuaraPilihan = (mode === 'lokal') ? 'lokal' : 'hybrid';
+      localStorage.setItem('modeSuaraMembaca', modeSuaraPilihan);
+      perbaruiTampilanPilihanSuara();
+      tesSuaraPanduan();
+    }
+
+    function tesSuaraPanduan() {
+      perbaruiTampilanPilihanSuara();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? 'Halo ' + nama + '! ' : 'Halo! ';
+      bicara(sapaan + 'Suara pembimbing belajar sudah siap. Ayo kita membaca bersama-sama!');
+    }
+
+    function hentikanAudioCloudAktif() {
+      if (pemutarAudioCloud) {
+        try {
+          pemutarAudioCloud.pause();
+          pemutarAudioCloud.currentTime = 0;
+        } catch (e) {}
+        pemutarAudioCloud = null;
+      }
+    }
 
     function skorKualitasSuaraId(v) {
       const nama = (v.name || '').toLowerCase();
@@ -3621,13 +3681,12 @@
       if (/^id[-_]ID$/i.test(v.lang)) skor += 20;
       else if (/^id/i.test(v.lang)) skor += 10;
 
-      // Prioritaskan suara berteknologi Neural / Natural / Google / Microsoft Gadis
       if (nama.includes('natural')) skor += 50;
       if (nama.includes('neural') || nama.includes('wavenet')) skor += 45;
-      if (nama.includes('gadis')) skor += 40; // Suara wanita Indonesia yang sangat alami di Edge/Windows
+      if (nama.includes('gadis')) skor += 40;
       if (nama.includes('google') && nama.includes('indonesia')) skor += 35;
       if (nama.includes('online')) skor += 20;
-      if (!v.localService) skor += 15; // Engine cloud/online umumnya jauh lebih halus dari synthesizer lokal lama
+      if (!v.localService) skor += 15;
       if (nama.includes('female') || nama.includes('wanita') || nama.includes('perempuan')) skor += 10;
       return skor;
     }
@@ -3650,16 +3709,8 @@
       window.speechSynthesis.onvoiceschanged = muatSuaraIndonesia;
     }
 
-    function bicara(teks, onSelesai, opsiSuara) {
-      const cfg = opsiSuara || {};
-      if (!audioAktif || !('speechSynthesis' in window)) {
-        if (typeof onSelesai === 'function') {
-          setTimeout(onSelesai, cfg.durasiFallback || 3500);
-        }
-        return;
-      }
-
-      const teksTegas = String(teks)
+    function normalisasiTeksLafal(teks) {
+      return String(teks)
         .replace(/\bhuruf\s+p[eé]\b/gi, 'huruf pey')
         .replace(/\bbunyinya\s+p[eé]\b/gi, 'bunyinya peh')
         .replace(/\bhuruf\s+b[eé]\b/gi, 'huruf bey')
@@ -3677,30 +3728,23 @@
         .replace(/\bhuruf\s+[eè]l\b/gi, 'huruf eel')
         .replace(/\bhuruf\s+[eè]r\b/gi, 'huruf eer')
         .replace(/\bhuruf\s+[eè]s\b/gi, 'huruf ees')
-        // Perhalus jeda tanda baca agar intonasi terdengar mengalir seperti manusia
         .replace(/\s*!\s*/g, '! ')
         .replace(/\s*\?\s*/g, '? ')
         .replace(/\.\.\./g, ',');
+    }
 
-      const tiketIni = ++idAntreanBicara;
-      let sudahSelesai = false;
-      const selesaikan = () => {
-        if (sudahSelesai) return;
-        sudahSelesai = true;
-        if (typeof onSelesai === 'function') onSelesai();
-      };
-
+    function bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg) {
+      if (!('speechSynthesis' in window)) {
+        setTimeout(selesaikan, cfg.durasiFallback || 3000);
+        return;
+      }
       try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.cancel();
       } catch (e) {}
 
-      // Beri jeda mikro 45ms setelah cancel() agar engine TTS Android tidak membisu
       setTimeout(() => {
         if (tiketIni !== idAntreanBicara) return;
-
         const ucapan = new SpeechSynthesisUtterance(teksTegas);
         const voiceId = suaraIndonesiaTerpilih || muatSuaraIndonesia();
         if (voiceId) {
@@ -3710,33 +3754,128 @@
           ucapan.lang = 'id-ID';
         }
         ucapan.volume = 1.0;
-
-        // Gunakan ritme alami (~0.94) agar tidak terdengar lambat seperti robot, kecuali ada pengaturan khusus
         const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
         ucapan.rate = Math.min(1.02, rateDasar);
         ucapan.pitch = cfg.pitch || 1.07;
-
         ucapan.onend = selesaikan;
         ucapan.onerror = selesaikan;
-
         try {
           window.speechSynthesis.speak(ucapan);
         } catch (e) {
           selesaikan();
         }
       }, 45);
+    }
 
-      // Pengaman dinamis berdasarkan panjang kalimat agar penjelasan panjang tidak terpotong
-      const batasAman = Math.max(6000, teks.length * 95 + 1500);
+    function ambilDataAudioCloud(teksBersih) {
+      if (cacheAudioCloudTts.has(teksBersih)) {
+        return Promise.resolve(cacheAudioCloudTts.get(teksBersih));
+      }
+      const sedangDiGas = (typeof google !== 'undefined' && google.script && google.script.run);
+      const janjiAmbil = sedangDiGas
+        ? new Promise((resolve) => {
+            google.script.run
+              .withSuccessHandler(res => resolve(res))
+              .withFailureHandler(() => resolve(null))
+              .ambilAudioTts(teksBersih);
+          })
+        : (GAS_API_URL.startsWith('https://')
+            ? fetch(GAS_API_URL + '?tts=' + encodeURIComponent(teksBersih))
+                .then(r => r.json())
+                .catch(() => null)
+            : Promise.resolve(null));
+
+      return janjiAmbil.then(res => {
+        if (res && res.status === 'sukses' && res.audioBase64) {
+          const dataUri = 'data:audio/mpeg;base64,' + res.audioBase64;
+          if (cacheAudioCloudTts.size > 120) {
+            const kunciPertama = cacheAudioCloudTts.keys().next().value;
+            cacheAudioCloudTts.delete(kunciPertama);
+          }
+          cacheAudioCloudTts.set(teksBersih, dataUri);
+          return dataUri;
+        }
+        return null;
+      });
+    }
+
+    function bicara(teks, onSelesai, opsiSuara) {
+      const cfg = opsiSuara || {};
+      if (!audioAktif) {
+        if (typeof onSelesai === 'function') {
+          setTimeout(onSelesai, cfg.durasiFallback || 3500);
+        }
+        return;
+      }
+
+      const teksTegas = normalisasiTeksLafal(teks);
+      const tiketIni = ++idAntreanBicara;
+      let sudahSelesai = false;
+      const selesaikan = () => {
+        if (sudahSelesai) return;
+        sudahSelesai = true;
+        if (typeof onSelesai === 'function') onSelesai();
+      };
+
+      hentikanAudioCloudAktif();
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      const batasAman = Math.max(6500, teks.length * 95 + 1600);
       setTimeout(selesaikan, batasAman);
+
+      const teksRingkasCloud = teksTegas.replace(/\s+/g, ' ').trim();
+      const bisaCloud = (modeSuaraPilihan === 'hybrid') && navigator.onLine && teksRingkasCloud.length <= 190;
+
+      if (!bisaCloud) {
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+        return;
+      }
+
+      let sudahFallbackLokal = false;
+      // Jika jaringan lambat > 1,35 detik, langsung alihkan ke suara perangkat agar anak tidak menunggu
+      const timerBatasTungguCloud = setTimeout(() => {
+        if (tiketIni !== idAntreanBicara || sudahSelesai) return;
+        sudahFallbackLokal = true;
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+      }, 1350);
+
+      ambilDataAudioCloud(teksRingkasCloud).then(dataUri => {
+        clearTimeout(timerBatasTungguCloud);
+        if (tiketIni !== idAntreanBicara || sudahSelesai || sudahFallbackLokal) return;
+
+        if (!dataUri) {
+          bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+          return;
+        }
+
+        const audio = new Audio(dataUri);
+        pemutarAudioCloud = audio;
+        audio.onended = () => {
+          if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+          selesaikan();
+        };
+        audio.onerror = () => {
+          if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+          bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+        };
+        audio.play().catch(() => {
+          if (pemutarAudioCloud === audio) pemutarAudioCloud = null;
+          bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+        });
+      });
     }
 
     function toggleAudio() {
       audioAktif = !audioAktif;
       document.getElementById('btnAudio').innerText = audioAktif ? '🔊 ON' : '🔇 OFF';
-      if (!audioAktif && 'speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      } else if (audioAktif) {
+      if (!audioAktif) {
+        hentikanAudioCloudAktif();
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      } else {
         mainkanSfx('klik');
         bicara('Suara aktif');
       }
