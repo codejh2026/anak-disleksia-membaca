@@ -3047,9 +3047,11 @@
 
     function putarSapaanSambutan(dariGesturPengguna = false) {
       if (!audioAktif) return;
+      const adaGestur = dariGesturPengguna || sudahAdaGesturPengguna;
 
-      if (!sfxPembukaSudahBunyi && mainkanSfx('buka')) {
+      if (adaGestur && !sfxPembukaSudahBunyi) {
         sfxPembukaSudahBunyi = true;
+        mainkanSfx('buka');
       }
 
       const inputEl = document.getElementById('inputNamaSiswa');
@@ -3060,10 +3062,12 @@
             ? 'Wah, sepertinya itu bukan nama panggilan ya. Yuk ketik nama panggilanmu dulu!'
             : 'Halo! Selamat datang di Sahabat Pintar Membaca. Tulis namamu lalu pilih kegiatan di bawah ini ya!';
 
-      const jedaMs = dariGesturPengguna ? 60 : 320;
+      const jedaMs = adaGestur ? 60 : 320;
       setTimeout(() => {
         if (!document.getElementById('screen-home')?.classList.contains('active')) return;
-        sapaanAwalSudahDiputar = true;
+        if (adaGestur) {
+          sapaanAwalSudahDiputar = true;
+        }
         bicara(teksSapaan);
       }, jedaMs);
     }
@@ -3911,6 +3915,11 @@
 
     function bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg) {
       if (!('speechSynthesis' in window)) {
+        try {
+          if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+            window.AppInventor.setWebViewString('TTS:' + teksTegas);
+          }
+        } catch (e) {}
         setTimeout(selesaikan, cfg.durasiFallback || 3000);
         return;
       }
@@ -4034,7 +4043,7 @@
         if (tiketIni !== idAntreanBicara || sudahSelesai) return;
         sudahFallbackLokal = true;
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
-      }, 1350);
+      }, 3800);
 
       ambilDataAudioCloud(teksRingkasCloud, genderSaatIni).then(dataUri => {
         clearTimeout(timerBatasTungguCloud);
@@ -4046,7 +4055,6 @@
         }
 
         if (genderSaatIni === 'pria') {
-          // Cek terlebih dahulu apakah browser/perangkat memiliki suara pria Indonesia asli (misal Microsoft Ardi)
           const voicePriaAsli = (window.speechSynthesis && window.speechSynthesis.getVoices() || [])
             .find(v => /^id/i.test(v.lang) && /ardi|male|pria|laki/i.test(v.name || ''));
           if (voicePriaAsli) {
@@ -4054,7 +4062,6 @@
             return;
           }
 
-          // Jika tidak ada voice pria asli di perangkat, ubah pitch audio cloud ke frekuensi suara pria via Web Audio DSP
           putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, () => {
             bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
           });
@@ -4082,13 +4089,8 @@
       });
       };
 
-      const fallbackTanpaPitch = () => {
-        if (tiketIni !== idAntreanBicara || sudahSelesai) return;
-        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
-      };
-
       if (isModeCloud) {
-        cobaPutarAudioGithub(teksTegas, genderSaatIni, tiketIni, selesaikan, fallbackTanpaPitch);
+        cobaPutarAudioGithub(teksTegas, genderSaatIni, tiketIni, selesaikan, lanjutKeHybridCloudAtauLokal);
       } else {
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
       }
