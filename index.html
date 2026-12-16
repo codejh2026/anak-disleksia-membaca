@@ -172,27 +172,46 @@
 
     .filter-wrap {
       display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+      padding: 4px 4px 10px;
+      margin-bottom: 10px;
+    }
+
+    .filter-wrap::-webkit-scrollbar {
+      display: none;
     }
 
     .btn-filter {
-      padding: 8px 14px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 42px;
+      padding: 9px 16px;
       font-size: 14px;
       font-weight: bold;
-      border-radius: 12px;
+      border-radius: 999px;
       border: 2px solid #D5CCB3;
       background: var(--kartu);
       color: var(--teks-utama);
       cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-filter:active {
+      transform: scale(0.96);
     }
 
     .btn-filter.aktif {
       background: var(--biru-lembut);
       color: white;
       border-color: var(--biru-lembut);
+      box-shadow: 0 3px 8px rgba(74, 144, 226, 0.28);
     }
 
     .alfabet-grid {
@@ -1594,9 +1613,12 @@
   <!-- 2.2 MENGEJA SUKU KATA -->
   <div id="screen-mengeja" class="screen">
     <h1>Mengeja Kata</h1>
-    <div class="filter-wrap" id="filterEjaWrap">
-      <button class="btn-filter aktif" onclick="filterKataEja('Semua', this)">Semua</button>
+    <div class="filter-wrap" id="filterEjaWrap" aria-label="Pilih kelompok kata">
+      <button class="btn-filter aktif" onclick="filterKataEja('Semua', this)">✨ Semua</button>
       <button class="btn-filter" onclick="filterKataEja('Rumah', this)">🏠 Rumah</button>
+      <button class="btn-filter" onclick="filterKataEja('Hewan', this)">🐾 Hewan</button>
+      <button class="btn-filter" onclick="filterKataEja('Buah & Makanan', this)">🍎 Buah &amp; Makan</button>
+      <button class="btn-filter" onclick="filterKataEja('Transportasi', this)">🚗 Transportasi</button>
       <button class="btn-filter" onclick="filterKataEja('Mainan & Alat Tulis', this)">🧸 Mainan &amp; Tulis</button>
     </div>
 
@@ -1626,9 +1648,12 @@
       <h1 style="margin: 0;">Susun Kata</h1>
       <button type="button" class="btn-tanya-panduan" id="btnTanyaGame" onclick="putarInstruksiSusunKata(true)" aria-label="Dengar panduan bermain susun kata" title="Panduan Suara">?</button>
     </div>
-    <div class="filter-wrap" id="filterGameWrap">
-      <button class="btn-filter aktif" onclick="filterKataGame('Semua', this)">Semua</button>
+    <div class="filter-wrap" id="filterGameWrap" aria-label="Pilih kelompok kata bermain">
+      <button class="btn-filter aktif" onclick="filterKataGame('Semua', this)">✨ Semua</button>
       <button class="btn-filter" onclick="filterKataGame('Rumah', this)">🏠 Rumah</button>
+      <button class="btn-filter" onclick="filterKataGame('Hewan', this)">🐾 Hewan</button>
+      <button class="btn-filter" onclick="filterKataGame('Buah & Makanan', this)">🍎 Buah &amp; Makan</button>
+      <button class="btn-filter" onclick="filterKataGame('Transportasi', this)">🚗 Transportasi</button>
       <button class="btn-filter" onclick="filterKataGame('Mainan & Alat Tulis', this)">🧸 Mainan &amp; Tulis</button>
     </div>
 
@@ -1713,6 +1738,7 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwf3m6PZ8okP9FXCIcBkuDaYBd1jFExpJfXKoWuGj39VcrVZzzNv_8VD0Fw1jvgwRyiBg/exec';
 
     const DATA_CADANGAN = [
+      // 1. Rumah (18 kata)
       {emoji:'svg:meja',suku:['me','ja'],kata:'meja',kategori:'Rumah'},
       {emoji:'🪑',suku:['kur','si'],kata:'kursi',kategori:'Rumah'},
       {emoji:'🚪',suku:['pin','tu'],kata:'pintu',kategori:'Rumah'},
@@ -1731,19 +1757,59 @@
       {emoji:'svg:bantal',suku:['ban','tal'],kata:'bantal',kategori:'Rumah'},
       {emoji:'🪮',suku:['si','sir'],kata:'sisir',kategori:'Rumah'},
       {emoji:'🔑',suku:['kun','ci'],kata:'kunci',kategori:'Rumah'},
+
+      // 2. Hewan (12 kata)
+      {emoji:'🐱',suku:['ku','cing'],kata:'kucing',kategori:'Hewan'},
+      {emoji:'🐔',suku:['a','yam'],kata:'ayam',kategori:'Hewan'},
+      {emoji:'🐟',suku:['i','kan'],kata:'ikan',kategori:'Hewan'},
+      {emoji:'🦆',suku:['be','bek'],kata:'bebek',kategori:'Hewan'},
+      {emoji:'🐘',suku:['ga','jah'],kata:'gajah',kategori:'Hewan'},
+      {emoji:'🐰',suku:['ke','lin','ci'],kata:'kelinci',kategori:'Hewan'},
+      {emoji:'🐴',suku:['ku','da'],kata:'kuda',kategori:'Hewan'},
+      {emoji:'🐄',suku:['sa','pi'],kata:'sapi',kategori:'Hewan'},
+      {emoji:'🐦',suku:['bu','rung'],kata:'burung',kategori:'Hewan'},
+      {emoji:'🦋',suku:['ku','pu'],kata:'kupu',kategori:'Hewan'},
+      {emoji:'🐸',suku:['ka','tak'],kata:'katak',kategori:'Hewan'},
+      {emoji:'🦌',suku:['ru','sa'],kata:'rusa',kategori:'Hewan'},
+
+      // 3. Buah & Makanan (13 kata)
+      {emoji:'🍎',suku:['a','pel'],kata:'apel',kategori:'Buah & Makanan'},
+      {emoji:'🍌',suku:['pi','sang'],kata:'pisang',kategori:'Buah & Makanan'},
+      {emoji:'🍊',suku:['je','ruk'],kata:'jeruk',kategori:'Buah & Makanan'},
+      {emoji:'🥭',suku:['mang','ga'],kata:'mangga',kategori:'Buah & Makanan'},
+      {emoji:'🍉',suku:['se','mang','ka'],kata:'semangka',kategori:'Buah & Makanan'},
+      {emoji:'🍇',suku:['ang','gur'],kata:'anggur',kategori:'Buah & Makanan'},
+      {emoji:'🍞',suku:['ro','ti'],kata:'roti',kategori:'Buah & Makanan'},
+      {emoji:'🍚',suku:['na','si'],kata:'nasi',kategori:'Buah & Makanan'},
+      {emoji:'🥛',suku:['su','su'],kata:'susu',kategori:'Buah & Makanan'},
+      {emoji:'🥚',suku:['te','lur'],kata:'telur',kategori:'Buah & Makanan'},
+      {emoji:'🍜',suku:['mi'],kata:'mi',kategori:'Buah & Makanan'},
+      {emoji:'🧀',suku:['ke','ju'],kata:'keju',kategori:'Buah & Makanan'},
+      {emoji:'🧁',suku:['ku','e'],kata:'kue',kategori:'Buah & Makanan'},
+
+      // 4. Transportasi (10 kata)
+      {emoji:'🚗',suku:['mo','bil'],kata:'mobil',kategori:'Transportasi'},
+      {emoji:'🏍️',suku:['mo','tor'],kata:'motor',kategori:'Transportasi'},
+      {emoji:'🚌',suku:['bus'],kata:'bus',kategori:'Transportasi'},
+      {emoji:'🚂',suku:['ke','re','ta'],kata:'kereta',kategori:'Transportasi'},
+      {emoji:'✈️',suku:['pe','sa','wat'],kata:'pesawat',kategori:'Transportasi'},
+      {emoji:'🚢',suku:['ka','pal'],kata:'kapal',kategori:'Transportasi'},
+      {emoji:'🚣',suku:['pe','ra','hu'],kata:'perahu',kategori:'Transportasi'},
+      {emoji:'🚲',suku:['se','pe','da'],kata:'sepeda',kategori:'Transportasi'},
+      {emoji:'🛺',suku:['be','cak'],kata:'becak',kategori:'Transportasi'},
+      {emoji:'🚚',suku:['truk'],kata:'truk',kategori:'Transportasi'},
+
+      // 5. Mainan & Alat Tulis (11 kata)
       {emoji:'⚽',suku:['bo','la'],kata:'bola',kategori:'Mainan & Alat Tulis'},
       {emoji:'📘',suku:['bu','ku'],kata:'buku',kategori:'Mainan & Alat Tulis'},
-      {emoji:'🧁',suku:['ku','e'],kata:'kue',kategori:'Mainan & Alat Tulis'},
       {emoji:'🧢',suku:['to','pi'],kata:'topi',kategori:'Mainan & Alat Tulis'},
       {emoji:'🎒',suku:['tas'],kata:'tas',kategori:'Mainan & Alat Tulis'},
       {emoji:'🧸',suku:['bo','ne','ka'],kata:'boneka',kategori:'Mainan & Alat Tulis'},
-      {emoji:'🚲',suku:['se','pe','da'],kata:'sepeda',kategori:'Mainan & Alat Tulis'},
       {emoji:'🎈',suku:['ba','lon'],kata:'balon',kategori:'Mainan & Alat Tulis'},
       {emoji:'✏️',suku:['pen','sil'],kata:'pensil',kategori:'Mainan & Alat Tulis'},
       {emoji:'✂️',suku:['gun','ting'],kata:'gunting',kategori:'Mainan & Alat Tulis'},
       {emoji:'📏',suku:['peng','ga','ris'],kata:'penggaris',kategori:'Mainan & Alat Tulis'},
       {emoji:'🃏',suku:['kar','tu'],kata:'kartu',kategori:'Mainan & Alat Tulis'},
-      {emoji:'🚗',suku:['mo','bil'],kata:'mobil',kategori:'Mainan & Alat Tulis'},
       {emoji:'🤖',suku:['ro','bot'],kata:'robot',kategori:'Mainan & Alat Tulis'}
     ];
 
@@ -1780,6 +1846,111 @@
     var timerSorotSusunKata = null;
     var jedaSorotSusunKata = null;
     var indeksSorotSusunKata = 0;
+    var timerDiamSusunKata = null;
+    var jumlahPengingatDiamGame = 0;
+    var indeksPenyemangatDiamTerakhir = -1;
+    var antreanIndeksDiamKosong = [];
+    var antreanIndeksDiamSebagian = [];
+
+    function hentikanTimerDiamSusunKata() {
+      if (timerDiamSusunKata) {
+        clearTimeout(timerDiamSusunKata);
+        timerDiamSusunKata = null;
+      }
+    }
+
+    function ambilIndeksAcakAntiBosan(panjangBank, antreanSimpan) {
+      if (panjangBank <= 1) return 0;
+      if (antreanSimpan.length === 0) {
+        const urutan = Array.from({ length: panjangBank }, (_, i) => i);
+        for (let i = urutan.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [urutan[i], urutan[j]] = [urutan[j], urutan[i]];
+        }
+        // Pastikan item pertama siklus baru tidak sama persis dengan yang baru saja diputar
+        if (urutan[0] === indeksPenyemangatDiamTerakhir && urutan.length > 1) {
+          const tukar = urutan.shift();
+          urutan.push(tukar);
+        }
+        antreanSimpan.push(...urutan);
+      }
+      const terpilih = antreanSimpan.shift();
+      indeksPenyemangatDiamTerakhir = terpilih;
+      return terpilih;
+    }
+
+    function jadwalkanPengingatDiamSusunKata(jedaMs) {
+      hentikanTimerDiamSusunKata();
+
+      const indeksSoalSaatIni = idxGame;
+      timerDiamSusunKata = setTimeout(() => {
+        timerDiamSusunKata = null;
+        if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+        if (idxGame !== indeksSoalSaatIni || sedangMenungguCekGame) return;
+        // Jangan menyela jika kotak jawaban sudah penuh atau kotak mikrofon sudah muncul
+        if (!jawabanUser.includes('')) return;
+        if (document.getElementById('voiceBoxGame')?.style.display === 'block') return;
+
+        jumlahPengingatDiamGame++;
+        putarPenyemangatDiamSusunKata();
+      }, jedaMs || 11500);
+    }
+
+    function putarPenyemangatDiamSusunKata() {
+      hentikanSorotanSusunKata();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? nama + ', ' : '';
+      const panggilanAkhir = nama ? ', ' + nama : '';
+      const sudahIsiSebagian = jawabanUser.some(val => val !== '');
+
+      const bankPenyemangat = sudahIsiSebagian ? [
+        'Wah langkah pertamanya sudah bagus' + panggilanAkhir + '! Yuk pilih potongan berikutnya untuk melengkapi kotaknya!',
+        'Pelan-pelan saja ' + sapaan + 'tidak usah takut salah. Coba sentuh satu suku kata lagi yang cocok ya!',
+        'Bagus sekali sudah mulai mencoba' + panggilanAkhir + '! Sekarang tinggal lengkapi kotak yang masih kosong ya!',
+        'Ayo ' + sapaan + 'kita selesaikan sama-sama! Tekan Dengar Petunjuk kalau ingin mendengar nama gambarnya lagi.',
+        'Tinggal sedikit lagi selesai' + panggilanAkhir + '! Coba lihat sisa potongan kata di bawah, mana sambungannya?',
+        'Hebat sudah berani memulai' + panggilanAkhir + '! Kalau mau mengganti kotak yang sudah terisi, sentuh saja kotaknya ya.'
+      ] : [
+        'Halo ' + sapaan + 'yuk lihat lagi gambar di layar ini! Tidak apa-apa kalau salah, kita belajar sama-sama ya!',
+        'Pelan-pelan saja' + panggilanAkhir + ', tidak usah takut salah. Coba pilih salah satu potongan kata di bawah ini!',
+        'Ayo ' + sapaan + 'coba tekan tombol Dengar Petunjuk di bawah gambar, lalu pilih suku kata pertamanya ya!',
+        'Kamu pasti bisa' + panggilanAkhir + '! Sentuh salah satu kotak suku kata di bawah untuk mulai menyusunnya.',
+        'Yuk fokus sebentar ke gambar di atas' + panggilanAkhir + '! Kira-kira potongan kata mana yang paling depan ya?',
+        'Tidak perlu buru-buru' + panggilanAkhir + ', pilih saja suku kata yang menurutmu paling pas. Ayo dicoba!',
+        'Coba tebak benda apa yang ada di gambar itu' + panggilanAkhir + '? Yuk sentuh potongan suku kata awalnya!',
+        'Jangan ragu untuk mencoba' + panggilanAkhir + '! Di sini salah pun tetap hebat karena berani belajar.',
+        'Lihat gambarnya baik-baik' + panggilanAkhir + ', lalu dengarkan bunyinya dengan menekan tombol Dengar Petunjuk ya!',
+        'Yuk semangat lagi' + panggilanAkhir + '! Pilih satu kotak kata di bawah yang paling sesuai dengan gambar di atas!'
+      ];
+
+      const antreanAktif = sudahIsiSebagian ? antreanIndeksDiamSebagian : antreanIndeksDiamKosong;
+      const idx = ambilIndeksAcakAntiBosan(bankPenyemangat.length, antreanAktif);
+
+      aturFokusHeroGame('hero');
+      const btnPetunjuk = document.getElementById('btnPetunjukGame');
+      if (btnPetunjuk) btnPetunjuk.classList.add('sorot-petunjuk-aktif');
+
+      const indeksSoalSaatIni = idxGame;
+      bicara(bankPenyemangat[idx], () => {
+        if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+        if (idxGame !== indeksSoalSaatIni) return;
+        if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+
+        jedaSorotSusunKata = setTimeout(() => {
+          jedaSorotSusunKata = null;
+          if (!jawabanUser.some(val => val !== '')) {
+            mulaiEstafetTombolSusunKata();
+          }
+          // Terus ulangi pengingat secara berkala selama anak belum menyelesaikan susunan kata
+          jadwalkanPengingatDiamSusunKata(13000);
+        }, 300);
+      }, { pitch: 1.14, rate: 0.86 });
+
+      if (!audioAktif) {
+        if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
+        jadwalkanPengingatDiamSusunKata(13000);
+      }
+    }
 
     function hentikanSorotanSusunKata() {
       if (jedaSorotSusunKata) {
@@ -1807,6 +1978,7 @@
         timerCekSusun = null;
       }
       sedangMenungguCekGame = false;
+      hentikanTimerDiamSusunKata();
       hentikanSorotanSusunKata();
     }
 
@@ -3940,15 +4112,24 @@
     }
 
     // ================= MODUL 2.2: MENGEJA SUKU KATA =================
+    function gulirTabFilterAktif(btnEl) {
+      if (btnEl && typeof btnEl.scrollIntoView === 'function') {
+        btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
     function filterKataEja(kategori, btnEl) {
       document.querySelectorAll('#filterEjaWrap .btn-filter').forEach(b => b.classList.remove('aktif'));
       btnEl.classList.add('aktif');
+      gulirTabFilterAktif(btnEl);
 
       daftarKataEja = (kategori === 'Semua')
         ? [...semuaKata]
         : semuaKata.filter(item => item.kategori === kategori);
+      if (daftarKataEja.length === 0) daftarKataEja = [...semuaKata];
       idxEja = 0;
       tampilkanKataEja();
+      bicara(kategori === 'Semua' ? 'Semua kelompok kata' : 'Kelompok ' + kategori.replace('&', 'dan'));
     }
 
     function bukaMengeja() {
@@ -4054,13 +4235,15 @@
     function filterKataGame(kategori, btnEl) {
       document.querySelectorAll('#filterGameWrap .btn-filter').forEach(b => b.classList.remove('aktif'));
       btnEl.classList.add('aktif');
+      gulirTabFilterAktif(btnEl);
 
       const sumber = (kategori === 'Semua')
         ? [...semuaKata]
         : semuaKata.filter(item => item.kategori === kategori);
-      soalGame = acakArray(sumber);
+      soalGame = acakArray(sumber.length > 0 ? sumber : semuaKata);
       idxGame = 0;
       muatSoalGame();
+      bicara(kategori === 'Semua' ? 'Semua kelompok kata' : 'Kelompok ' + kategori.replace('&', 'dan'));
     }
 
     let indeksInstruksiSusunTerakhir = -1;
@@ -4127,6 +4310,7 @@
         jedaSorotSusunKata = setTimeout(() => {
           jedaSorotSusunKata = null;
           mulaiEstafetTombolSusunKata();
+          jadwalkanPengingatDiamSusunKata(11500);
         }, 300);
       }, { pitch: 1.12, rate: 0.88 });
 
@@ -4136,6 +4320,7 @@
           if (btnPetunjuk) btnPetunjuk.classList.remove('sorot-petunjuk-aktif');
           if (document.getElementById('screen-game')?.classList.contains('active')) {
             mulaiEstafetTombolSusunKata();
+            jadwalkanPengingatDiamSusunKata(11500);
           }
         }, 600);
       }
@@ -4158,6 +4343,7 @@
     function muatSoalGame(aktifkanSorotOtomatis) {
       hentikanRekamanAktif();
       batalkanTimerGame();
+      jumlahPengingatDiamGame = 0;
       const soal = soalGame[idxGame];
       const jumlahSuku = soal.suku.length;
       jawabanUser = new Array(jumlahSuku).fill('');
@@ -4210,6 +4396,7 @@
           jedaSorotSusunKata = null;
           if (document.getElementById('screen-game')?.classList.contains('active')) {
             mulaiEstafetTombolSusunKata();
+            jadwalkanPengingatDiamSusunKata(11500);
           }
         }, 450);
       }
@@ -4217,6 +4404,7 @@
 
     function pilihSukuKata(teks) {
       hentikanSorotanSusunKata();
+      hentikanTimerDiamSusunKata();
       if (sedangMenungguCekGame) return;
       const kosongIdx = jawabanUser.indexOf('');
       if (kosongIdx === -1) return;
@@ -4227,9 +4415,10 @@
       slotEl.innerText = teks;
       slotEl.classList.add('terisi');
 
-      // Jika belum semua kotak terisi, cukup ucapkan suku kata yang baru diklik
+      // Jika belum semua kotak terisi, ucapkan suku kata yang baru diklik & jadwalkan penyemangat sabar jika terhenti
       if (jawabanUser.includes('')) {
         bicara(lafalSukuKataTts(teks) + '.');
+        jadwalkanPengingatDiamSusunKata(12000);
         return;
       }
 
