@@ -4063,8 +4063,13 @@
       });
       };
 
+      const fallbackTanpaPitch = () => {
+        if (tiketIni !== idAntreanBicara || sudahSelesai) return;
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+      };
+
       if (isModeCloud) {
-        cobaPutarAudioGithub(teks, genderSaatIni, tiketIni, selesaikan, lanjutKeHybridCloudAtauLokal);
+        cobaPutarAudioGithub(teksTegas, genderSaatIni, tiketIni, selesaikan, fallbackTanpaPitch);
       } else {
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
       }
