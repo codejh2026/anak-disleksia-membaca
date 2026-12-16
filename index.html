@@ -63,6 +63,134 @@
       transform: scale(0.96);
     }
 
+    /* Lencana Poin Bintang Mungil di Header & Animasi Reward */
+    @keyframes lompatLencanaBintang {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.28) translateY(-3px); }
+      52% { transform: scale(0.95) translateY(0); }
+      76% { transform: scale(1.14) translateY(-1px); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes putarIkonBintang {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(1.45) rotate(200deg); }
+      75% { transform: scale(1.2) rotate(340deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    @keyframes denyutKilauSemangat {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 2px 0 rgba(244, 162, 97, 0.35), 0 0 0 0 rgba(255, 193, 7, 0);
+      }
+      45% {
+        transform: scale(1.1);
+        background-color: #FFF1B8;
+        border-color: #E88D14;
+        box-shadow: 0 3px 0 rgba(232, 141, 20, 0.45), 0 0 14px 4px rgba(255, 202, 40, 0.58);
+      }
+    }
+
+    @keyframes sapuanCahayaBintang {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(260%) skewX(-22deg); }
+    }
+
+    .badge-bintang-header {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFF8DC;
+      border: 2px solid #F4A261;
+      color: #8D4900;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(244, 162, 97, 0.35);
+      transition: transform 0.25s cubic-bezier(0.22, 1.4, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .badge-bintang-header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
+      transform: translateX(-140%) skewX(-22deg);
+      pointer-events: none;
+    }
+
+    .badge-bintang-header .ikon-bintang-header {
+      display: inline-block;
+      transform-origin: center;
+    }
+
+    .badge-bintang-header.bintang-bertambah {
+      background: #FFE58F;
+      border-color: #D97706;
+      box-shadow: 0 3px 0 rgba(217, 119, 6, 0.45), 0 0 18px 6px rgba(255, 202, 40, 0.72);
+      animation: lompatLencanaBintang 0.85s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .badge-bintang-header.bintang-bertambah .ikon-bintang-header {
+      animation: putarIkonBintang 0.85s ease-out;
+    }
+
+    .badge-bintang-header.bintang-bertambah::after,
+    .badge-bintang-header.bintang-kilau-semangat::after {
+      animation: sapuanCahayaBintang 0.95s ease-in-out;
+    }
+
+    .badge-bintang-header.bintang-kilau-semangat {
+      animation: denyutKilauSemangat 1.25s ease-in-out;
+    }
+
+    @keyframes terbangBintangReward {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.5) rotate(-15deg);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1.25) rotate(8deg);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -88px) scale(1.05) rotate(-5deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -125px) scale(0.75) rotate(12deg);
+      }
+    }
+
+    .partikel-bintang-mungil {
+      position: fixed;
+      left: 50%;
+      top: 44%;
+      z-index: 9998;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFDF2;
+      border: 2.5px solid #F4A261;
+      color: #9A4E00;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 8px 18px rgba(244, 162, 97, 0.35);
+      animation: terbangBintangReward 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .screen {
       display: none;
       flex: 1;
@@ -409,6 +537,52 @@
     .suku-0 { background: #E3F2FD; color: #1565C0; border: 2px solid #90CAF9; }
     .suku-1 { background: #FCE4EC; color: #AD1457; border: 2px solid #F48FB1; }
     .suku-2 { background: #E8F5E9; color: #2E7D32; border: 2px solid #A5D6A7; }
+
+    /* Animasi Panggung Hero & Estafet Suku Kata pada Halaman Mengeja Kata (#screen-mengeja) */
+    #screen-mengeja .emoji-besar {
+      width: 168px;
+      height: 158px;
+      background: radial-gradient(circle, #FFFDF7 55%, #F5EFE0 100%);
+      border: 2.5px solid #E6DEC8;
+      border-radius: 26px;
+      box-shadow: 0 8px 18px rgba(127, 79, 36, 0.09);
+      transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    #screen-mengeja .emoji-besar.hero-eja-aktif {
+      animation: heroZoomMuncul 0.45s ease-out, heroMengapungLembut 2.6s 0.45s infinite ease-in-out;
+      border-color: #64B5F6;
+      box-shadow: 0 0 0 5px rgba(100, 181, 246, 0.24), 0 10px 22px rgba(21, 101, 192, 0.14);
+    }
+
+    .suku-box {
+      transition: transform 0.24s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.24s ease, filter 0.24s ease;
+    }
+
+    .suku-box:active {
+      transform: scale(0.94);
+    }
+
+    .suku-box.sorot-eja-aktif {
+      transform: scale(1.16) translateY(-5px);
+      box-shadow: 0 0 0 6px rgba(255, 202, 58, 0.58), 0 10px 18px rgba(0, 0, 0, 0.16);
+      filter: brightness(1.04);
+      z-index: 3;
+    }
+
+    .suku-box.sorot-eja-ajak {
+      transform: scale(1.07) translateY(-2px);
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.34), 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    #btnDengarKataEja {
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    #btnDengarKataEja.sorot-dengar-eja {
+      transform: scale(1.07) translateY(-2px);
+      box-shadow: 0 0 0 6px rgba(74, 144, 226, 0.35), 0 8px 16px rgba(13, 71, 161, 0.18);
+    }
 
     .slot-jawaban {
       display: flex;
@@ -2097,8 +2271,11 @@
   <header>
     <button class="btn-icon" id="btnBack" onclick="keHalaman('screen-home')" style="visibility: hidden;">⬅ Menu</button>
     <span style="font-weight: bold; font-size: 15px;">Sahabat Pintar Membaca</span>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="btn-icon" id="btnPanduan" onclick="bukaModalPanduan()" aria-label="Panduan Pendamping">ℹ️ Panduan</button>
+    <div style="display: flex; gap: 6px; align-items: center;">
+      <div class="badge-bintang-header" id="badgeBintangHeader" onclick="sentuhLencanaBintang()" title="Koleksi Bintangmu" aria-live="polite">
+        <span class="ikon-bintang-header">⭐</span><span id="jumlahBintangAnak">0</span>
+      </div>
+      <button class="btn-icon" id="btnPanduan" onclick="bukaModalPanduan()" aria-label="Panduan Pendamping">ℹ️</button>
       <button class="btn-icon" id="btnAudio" onclick="toggleAudio()">🔊 ON</button>
     </div>
   </header>
@@ -2343,7 +2520,10 @@
 
   <!-- 2.2 MENGEJA SUKU KATA -->
   <div id="screen-mengeja" class="screen">
-    <h1>Mengeja Kata</h1>
+    <div class="header-aksi-judul">
+      <h1 style="margin: 0;">Mengeja Kata</h1>
+      <button type="button" class="btn-tanya-panduan" id="btnTanyaEja" onclick="putarInstruksiEja(true)" aria-label="Dengar panduan mengeja kata" title="Panduan Suara">?</button>
+    </div>
     <div class="filter-wrap" id="filterEjaWrap" aria-label="Pilih kelompok kata">
       <button class="btn-filter aktif" onclick="filterKataEja('Semua', this)">✨ Semua</button>
       <button class="btn-filter" onclick="filterKataEja('Rumah', this)">🏠 Rumah</button>
@@ -2356,7 +2536,7 @@
     <div class="kartu-kata">
       <div class="emoji-besar" id="ejaEmoji">🪑</div>
       <div class="suku-kata-wrap" id="ejaSukuWrap"></div>
-      <button class="btn-simbol simbol-dengar" style="width: 170px; margin: 10px auto 0;" onclick="bacaKataUtuh()">
+      <button id="btnDengarKataEja" class="btn-simbol simbol-dengar" style="width: 170px; margin: 10px auto 0;" onclick="bacaKataUtuh(true)">
         <span class="simbol-ikon">🔊</span>
         <span class="simbol-teks">Dengar Kata</span>
       </button>
@@ -2458,6 +2638,11 @@
       <div class="panduan-item" style="border-left-color: #F4A261;">
         <strong>3. Profil Siswa &amp; Rekam Progres</strong>
         Nama siswa yang pernah digunakan otomatis tersimpan sebagai tombol cepat di layar utama. Setiap aktivitas belajar dan bermain tercatat otomatis ke Google Sheets (tab <em>Riwayat</em>) untuk bahan evaluasi pendamping.
+      </div>
+
+      <div class="panduan-item" style="border-left-color: #7E57C2;">
+        <strong>4. Tips Tambahan agar Suara di HP Android Lebih Alami</strong>
+        Di HP Android tempat aplikasi dibuka, pastikan di <b>Setelan HP &rarr; Sistem &rarr; Bahasa &amp; masukan &rarr; Output text-to-speech</b>, mesin utamanya memilih <b>Layanan Ucapan oleh Google (Speech Recognition and Synthesis from Google)</b> dengan paket bahasa <b>Indonesia (Indonesia)</b> versi terbaru (bukan mesin bawaan vendor lama), karena Google TTS versi terbaru sudah memakai suara neural yang jauh lebih ekspresif.
       </div>
     </div>
   </div>
@@ -2923,12 +3108,99 @@
       areaInput.style.display = namaAktif ? 'none' : 'block';
     }
 
+    let soalSudahDapatBintang = new Set();
+
+    function kunciPenyimpananBintang() {
+      const nama = ambilNamaValid();
+      return 'bintangSiswaMembaca_' + (nama ? nama.toLowerCase() : 'tamu');
+    }
+
+    function ambilJumlahBintang() {
+      const val = parseInt(localStorage.getItem(kunciPenyimpananBintang()) || '0', 10);
+      return isNaN(val) ? 0 : val;
+    }
+
+    let timerKilauBintangSemangat = null;
+
+    function nyalakanKilauBintangSemangat() {
+      const total = ambilJumlahBintang();
+      if (total <= 0) return;
+      const badge = document.getElementById('badgeBintangHeader');
+      if (!badge || badge.classList.contains('bintang-bertambah')) return;
+
+      badge.classList.remove('bintang-kilau-semangat');
+      void badge.offsetWidth;
+      badge.classList.add('bintang-kilau-semangat');
+      setTimeout(() => badge.classList.remove('bintang-kilau-semangat'), 1300);
+    }
+
+    function mulaiSiklusKilauBintang() {
+      if (timerKilauBintangSemangat) clearInterval(timerKilauBintangSemangat);
+      timerKilauBintangSemangat = setInterval(() => {
+        nyalakanKilauBintangSemangat();
+      }, 9500);
+    }
+
+    function sentuhLencanaBintang() {
+      const total = ambilJumlahBintang();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? ', ' + nama : '';
+      nyalakanKilauBintangSemangat();
+      mainkanSfx('pilih');
+      if (total > 0) {
+        bicara('Wah hebat' + sapaan + '! Kamu sudah mengumpulkan ' + total + ' bintang. Terus semangat belajar ya!');
+      } else {
+        bicara('Ayo selesaikan latihan atau permainan untuk mengumpulkan bintang pertamamu' + sapaan + '!');
+      }
+    }
+
+    function perbaruiTampilanBintang() {
+      const el = document.getElementById('jumlahBintangAnak');
+      const total = ambilJumlahBintang();
+      if (el) el.innerText = total;
+      if (total > 0) {
+        setTimeout(nyalakanKilauBintangSemangat, 450);
+      }
+    }
+
+    function beriRewardBintangMungil(kunciUnikSoal, jumlahTambah) {
+      const tambah = jumlahTambah || 1;
+      if (kunciUnikSoal && soalSudahDapatBintang.has(kunciUnikSoal)) {
+        return false;
+      }
+      if (kunciUnikSoal) soalSudahDapatBintang.add(kunciUnikSoal);
+
+      const totalBaru = ambilJumlahBintang() + tambah;
+      localStorage.setItem(kunciPenyimpananBintang(), String(totalBaru));
+      const el = document.getElementById('jumlahBintangAnak');
+      if (el) el.innerText = totalBaru;
+
+      const badge = document.getElementById('badgeBintangHeader');
+      if (badge) {
+        badge.classList.remove('bintang-kilau-semangat', 'bintang-bertambah');
+        void badge.offsetWidth;
+        badge.classList.add('bintang-bertambah');
+        setTimeout(() => badge.classList.remove('bintang-bertambah'), 920);
+      }
+
+      const partikel = document.createElement('div');
+      partikel.className = 'partikel-bintang-mungil';
+      partikel.innerText = '+' + tambah + ' ⭐';
+      document.body.appendChild(partikel);
+      setTimeout(() => partikel.remove(), 1200);
+
+      setTimeout(() => mainkanSfx('pilih'), 180);
+      return true;
+    }
+
     function pilihProfilSiswa(nama) {
       const inputEl = document.getElementById('inputNamaSiswa');
       inputEl.value = nama;
       localStorage.setItem('namaSiswaMembaca', nama);
       daftarkanProfilSiswa(nama);
       perbaruiTeksSapaan();
+      perbaruiTampilanBintang();
+      mulaiSiklusKilauBintang();
       bicara('Halo ' + nama + '! Ayo pilih kegiatan belajar atau bermain!');
     }
 
@@ -3070,6 +3342,7 @@
         renderProfilCepat('');
       }
       perbaruiTeksSapaan();
+      perbaruiTampilanBintang();
 
       // Coba putar SFX pembuka & sapaan hangat segera setelah halaman terbuka/refresh
       setTimeout(() => {
@@ -3146,6 +3419,7 @@
         localStorage.setItem('namaSiswaMembaca', hasil.nama);
         daftarkanProfilSiswa(hasil.nama);
         perbaruiTeksSapaan();
+        perbaruiTampilanBintang();
         bicara('Halo ' + hasil.nama + '! Senang berkenalan denganmu. Ayo pilih kegiatan belajar atau bermain!');
       } else if (hasil.status === 'tidak_valid') {
         localStorage.removeItem('namaSiswaMembaca');
@@ -3341,14 +3615,33 @@
     let suaraIndonesiaTerpilih = null;
     let idAntreanBicara = 0;
 
+    function skorKualitasSuaraId(v) {
+      const nama = (v.name || '').toLowerCase();
+      let skor = 0;
+      if (/^id[-_]ID$/i.test(v.lang)) skor += 20;
+      else if (/^id/i.test(v.lang)) skor += 10;
+
+      // Prioritaskan suara berteknologi Neural / Natural / Google / Microsoft Gadis
+      if (nama.includes('natural')) skor += 50;
+      if (nama.includes('neural') || nama.includes('wavenet')) skor += 45;
+      if (nama.includes('gadis')) skor += 40; // Suara wanita Indonesia yang sangat alami di Edge/Windows
+      if (nama.includes('google') && nama.includes('indonesia')) skor += 35;
+      if (nama.includes('online')) skor += 20;
+      if (!v.localService) skor += 15; // Engine cloud/online umumnya jauh lebih halus dari synthesizer lokal lama
+      if (nama.includes('female') || nama.includes('wanita') || nama.includes('perempuan')) skor += 10;
+      return skor;
+    }
+
     function muatSuaraIndonesia() {
       if (!('speechSynthesis' in window)) return null;
       const daftar = window.speechSynthesis.getVoices() || [];
       if (daftar.length === 0) return null;
-      suaraIndonesiaTerpilih =
-        daftar.find(v => /^id[-_]ID$/i.test(v.lang)) ||
-        daftar.find(v => /^id/i.test(v.lang)) ||
-        null;
+
+      const kandidatId = daftar.filter(v => /^id/i.test(v.lang));
+      if (kandidatId.length === 0) return null;
+
+      kandidatId.sort((a, b) => skorKualitasSuaraId(b) - skorKualitasSuaraId(a));
+      suaraIndonesiaTerpilih = kandidatId[0];
       return suaraIndonesiaTerpilih;
     }
 
@@ -3383,7 +3676,11 @@
         .replace(/\bhuruf\s+[eè]f\b/gi, 'huruf eef')
         .replace(/\bhuruf\s+[eè]l\b/gi, 'huruf eel')
         .replace(/\bhuruf\s+[eè]r\b/gi, 'huruf eer')
-        .replace(/\bhuruf\s+[eè]s\b/gi, 'huruf ees');
+        .replace(/\bhuruf\s+[eè]s\b/gi, 'huruf ees')
+        // Perhalus jeda tanda baca agar intonasi terdengar mengalir seperti manusia
+        .replace(/\s*!\s*/g, '! ')
+        .replace(/\s*\?\s*/g, '? ')
+        .replace(/\.\.\./g, ',');
 
       const tiketIni = ++idAntreanBicara;
       let sudahSelesai = false;
@@ -3413,8 +3710,11 @@
           ucapan.lang = 'id-ID';
         }
         ucapan.volume = 1.0;
-        ucapan.rate = cfg.rate || 0.88;
-        ucapan.pitch = cfg.pitch || 1.05;
+
+        // Gunakan ritme alami (~0.94) agar tidak terdengar lambat seperti robot, kecuali ada pengaturan khusus
+        const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
+        ucapan.rate = Math.min(1.02, rateDasar);
+        ucapan.pitch = cfg.pitch || 1.07;
 
         ucapan.onend = selesaikan;
         ucapan.onerror = selesaikan;
@@ -3592,6 +3892,7 @@
       batalkanTimerTracing();
       batalkanTimerGame();
       batalkanTimerMirip();
+      if (typeof batalkanTimerEja === 'function') batalkanTimerEja();
       hentikanSorotanMenuBelajar();
       hentikanSorotanHome();
       if (typeof hentikanSorotanAlfabet === 'function') hentikanSorotanAlfabet();
@@ -4261,6 +4562,7 @@
       // 3. Lolos: Jalur presisi dan seluruh bagian huruf lengkap tertulis
       batalkanTimerTracing();
       mainkanSfx('benar');
+      beriRewardBintangMungil('tracing-' + charTarget, 1);
       const pujian = buatPujianPersonal('menulis', charTarget);
       const selesaiSemuaAbjad = sudahDiAkhirSesiTracing();
 
@@ -4994,6 +5296,7 @@
 
         sedangTransisiMirip = true;
         mainkanSfx('benar');
+        beriRewardBintangMungil('mirip-' + pasangan.kode + '-' + dataTarget.huruf, 1);
         const pasanganSaatIni = idxPasanganMirip;
 
         // Jika masih ada soal berikutnya pada kelompok yang sama
@@ -5174,6 +5477,241 @@
     }
 
     // ================= MODUL 2.2: MENGEJA SUKU KATA =================
+    var timerSorotEja = null;
+    var jedaSorotEja = null;
+    var timerAutoLanjutEja = null;
+    var timerLangkahEja = [];
+    var indeksSorotEja = 0;
+    var sukuSudahDisentuhEja = new Set();
+    var antreanIndeksKataBaruEja = [];
+    var indeksKataBaruEjaTerakhir = -1;
+
+    function hentikanSorotanEja() {
+      if (jedaSorotEja) {
+        clearTimeout(jedaSorotEja);
+        jedaSorotEja = null;
+      }
+      if (timerSorotEja) {
+        clearInterval(timerSorotEja);
+        timerSorotEja = null;
+      }
+      const btnDengar = document.getElementById('btnDengarKataEja');
+      if (btnDengar) btnDengar.classList.remove('sorot-dengar-eja');
+      document.querySelectorAll('#ejaSukuWrap .suku-box').forEach(el => {
+        el.classList.remove('sorot-eja-aktif', 'sorot-eja-ajak');
+      });
+    }
+
+    function batalkanTimerEja() {
+      if (timerAutoLanjutEja) {
+        clearTimeout(timerAutoLanjutEja);
+        timerAutoLanjutEja = null;
+      }
+      timerLangkahEja.forEach(t => clearTimeout(t));
+      timerLangkahEja = [];
+      hentikanSorotanEja();
+    }
+
+    function animasikanHeroEja() {
+      const heroEl = document.getElementById('ejaEmoji');
+      if (!heroEl) return;
+      heroEl.classList.remove('hero-eja-aktif');
+      void heroEl.offsetWidth;
+      heroEl.classList.add('hero-eja-aktif');
+    }
+
+    function mulaiEstafetKotakEja() {
+      hentikanSorotanEja();
+      const daftarKotak = Array.from(document.querySelectorAll('#ejaSukuWrap .suku-box'));
+      const btnDengar = document.getElementById('btnDengarKataEja');
+      const targetSorot = [...daftarKotak];
+      if (btnDengar) targetSorot.push(btnDengar);
+      if (targetSorot.length === 0) return;
+
+      const daftarNada = ['sorot1', 'sorot2', 'sorot3'];
+      indeksSorotEja = 0;
+
+      const sorotBerikutnya = () => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) {
+          hentikanSorotanEja();
+          return;
+        }
+        daftarKotak.forEach(el => el.classList.remove('sorot-eja-ajak'));
+        if (btnDengar) btnDengar.classList.remove('sorot-dengar-eja');
+
+        const elAktif = targetSorot[indeksSorotEja % targetSorot.length];
+        if (elAktif === btnDengar) {
+          btnDengar.classList.add('sorot-dengar-eja');
+        } else {
+          elAktif.classList.add('sorot-eja-ajak');
+        }
+        mainkanSfx(daftarNada[indeksSorotEja % daftarNada.length]);
+        indeksSorotEja++;
+      };
+
+      sorotBerikutnya();
+      timerSorotEja = setInterval(sorotBerikutnya, 1200);
+    }
+
+    function putarInstruksiEja(dariTombolTanya) {
+      batalkanTimerEja();
+      animasikanHeroEja();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? nama + ', ' : '';
+      const panggilanAkhir = nama ? ', ' + nama : '';
+      const item = daftarKataEja[idxEja];
+
+      const bankInstruksi = [
+        'Ayo ' + sapaan + 'kita belajar mengeja kata! Sentuh tiap kotak warna-warni untuk mendengar suku katanya, atau tekan Dengar Kata!',
+        'Yuk berlatih mengeja' + panggilanAkhir + '! Dengarkan dulu cara membaca gambar ini, lalu sentuh kotak suku katanya ya!',
+        'Selamat datang di latihan mengeja' + panggilanAkhir + '! Sentuh kotak suku kata di bawah gambar secara berurutan ya!'
+      ];
+      const teksAwal = bankInstruksi[Math.floor(Math.random() * bankInstruksi.length)];
+      if (dariTombolTanya) mainkanSfx('sorot2');
+
+      const indeksSaatIni = idxEja;
+      bicara(teksAwal, () => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+        if (idxEja !== indeksSaatIni) return;
+
+        // Setelah instruksi awal selesai, langsung contohkan ejaan beranimasi pada kata pertama
+        const t = setTimeout(() => {
+          if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+          if (idxEja !== indeksSaatIni) return;
+          jalankanEjaanBeranimasi(item, false);
+        }, 320);
+        timerLangkahEja.push(t);
+      }, { pitch: 1.13, rate: 0.88 });
+
+      if (!audioAktif) {
+        jedaSorotEja = setTimeout(() => {
+          if (document.getElementById('screen-mengeja')?.classList.contains('active')) {
+            mulaiEstafetKotakEja();
+          }
+        }, 500);
+      }
+    }
+
+    function putarInstruksiKataBaruEja(item, arahNavigasi) {
+      batalkanTimerEja();
+      animasikanHeroEja();
+      const nama = ambilNamaValid();
+      const sapaan = nama ? nama + ', ' : '';
+      const panggilanAkhir = nama ? ', ' + nama : '';
+
+      const bankUcapan = (arahNavigasi === -1) ? [
+        'Kembali ke kata sebelumnya' + panggilanAkhir + '! Yuk dengarkan ejaannya dan sentuh kotaknya!',
+        'Ayo ' + sapaan + 'kita ulangi mengeja gambar ini bersama-sama!'
+      ] : [
+        'Hebat! Lanjut ke gambar baru' + panggilanAkhir + '! Yuk dengarkan cara mengejanya!',
+        'Wah, ada gambar baru nih' + panggilanAkhir + '! Perhatikan suku katanya ya!',
+        'Sekarang giliran kata berikutnya' + panggilanAkhir + '! Dengarkan baik-baik ejaannya!',
+        'Ayo ' + sapaan + 'lihat gambar baru ini, kita eja suku katanya bersama-sama!',
+        'Bagus sekali' + panggilanAkhir + '! Mari kita eja kata baru di layar ini!',
+        'Siap mengeja kata berikutnya' + panggilanAkhir + '? Dengarkan dulu contohnya ya!'
+      ];
+
+      let idx = 0;
+      if (arahNavigasi === -1) {
+        idx = Math.floor(Math.random() * bankUcapan.length);
+      } else {
+        if (antreanIndeksKataBaruEja.length === 0) {
+          const urutan = Array.from({ length: bankUcapan.length }, (_, i) => i);
+          for (let i = urutan.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [urutan[i], urutan[j]] = [urutan[j], urutan[i]];
+          }
+          if (urutan[0] === indeksKataBaruEjaTerakhir && urutan.length > 1) {
+            urutan.push(urutan.shift());
+          }
+          antreanIndeksKataBaruEja.push(...urutan);
+        }
+        idx = antreanIndeksKataBaruEja.shift();
+        indeksKataBaruEjaTerakhir = idx;
+      }
+
+      const indeksSaatIni = idxEja;
+      bicara(bankUcapan[idx], () => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+        if (idxEja !== indeksSaatIni) return;
+
+        const t = setTimeout(() => {
+          if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+          if (idxEja !== indeksSaatIni) return;
+          jalankanEjaanBeranimasi(item, false);
+        }, 300);
+        timerLangkahEja.push(t);
+      }, { pitch: 1.14, rate: 0.88 });
+
+      if (!audioAktif) {
+        jedaSorotEja = setTimeout(() => {
+          if (document.getElementById('screen-mengeja')?.classList.contains('active')) {
+            mulaiEstafetKotakEja();
+          }
+        }, 500);
+      }
+    }
+
+    function jalankanEjaanBeranimasi(item, lanjutOtomatisSetelahSelesai) {
+      hentikanSorotanEja();
+      animasikanHeroEja();
+      const kotakList = Array.from(document.querySelectorAll('#ejaSukuWrap .suku-box'));
+      const indeksSaatIni = idxEja;
+
+      // Sorot kotak suku kata satu per satu seiring pelafalan TTS
+      item.suku.forEach((sk, i) => {
+        const jedaMulai = i * 760;
+        const t = setTimeout(() => {
+          if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+          if (idxEja !== indeksSaatIni) return;
+          kotakList.forEach((el, idxKotak) => {
+            el.classList.toggle('sorot-eja-aktif', idxKotak === i);
+          });
+          mainkanSfx(i % 2 === 0 ? 'sorot1' : 'sorot2');
+        }, jedaMulai);
+        timerLangkahEja.push(t);
+      });
+
+      // Saat kata utuh diucapkan di akhir, nyalakan seluruh kotak suku kata serentak
+      const jedaKataUtuh = item.suku.length * 760;
+      const tUtuh = setTimeout(() => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+        if (idxEja !== indeksSaatIni) return;
+        kotakList.forEach(el => el.classList.add('sorot-eja-aktif'));
+        mainkanSfx('sorot3');
+      }, jedaKataUtuh);
+      timerLangkahEja.push(tUtuh);
+
+      const ejaan = item.suku.length > 1
+        ? (item.suku.map(lafalSukuKataTts).join('... ') + '... ' + item.kata)
+        : item.kata;
+
+      bicara(ejaan, () => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+        if (idxEja !== indeksSaatIni) return;
+
+        kotakList.forEach(el => el.classList.remove('sorot-eja-aktif'));
+
+        if (lanjutOtomatisSetelahSelesai) {
+          beriRewardBintangMungil('eja-' + item.kata, 1);
+          const pujian = buatPujianPersonal('ucap', item.kata);
+          bicara(pujian.suara + ' Ayo lanjut ke kata berikutnya!', () => {
+            if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+            if (idxEja !== indeksSaatIni) return;
+            timerAutoLanjutEja = setTimeout(() => {
+              timerAutoLanjutEja = null;
+              gantiKataEja(1, true);
+            }, 950);
+          });
+        } else {
+          jedaSorotEja = setTimeout(() => {
+            jedaSorotEja = null;
+            mulaiEstafetKotakEja();
+          }, 300);
+        }
+      }, { pitch: 1.08, rate: 0.84 });
+    }
+
     function gulirTabFilterAktif(btnEl) {
       if (btnEl && typeof btnEl.scrollIntoView === 'function') {
         btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -5181,6 +5719,7 @@
     }
 
     function filterKataEja(kategori, btnEl) {
+      batalkanTimerEja();
       document.querySelectorAll('#filterEjaWrap .btn-filter').forEach(b => b.classList.remove('aktif'));
       btnEl.classList.add('aktif');
       gulirTabFilterAktif(btnEl);
@@ -5191,12 +5730,27 @@
       if (daftarKataEja.length === 0) daftarKataEja = [...semuaKata];
       idxEja = 0;
       tampilkanKataEja();
-      bicara(kategori === 'Semua' ? 'Semua kelompok kata' : 'Kelompok ' + kategori.replace('&', 'dan'));
+
+      const labelKategori = kategori === 'Semua' ? 'Semua kelompok kata' : 'Kelompok ' + kategori.replace('&', 'dan');
+      const indeksSaatIni = idxEja;
+      bicara(labelKategori, () => {
+        if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+        if (idxEja !== indeksSaatIni) return;
+        putarInstruksiKataBaruEja(daftarKataEja[idxEja], 1);
+      });
     }
 
     function bukaMengeja() {
+      batalkanTimerEja();
       tampilkanKataEja();
       keHalaman('screen-mengeja');
+
+      jedaSorotEja = setTimeout(() => {
+        jedaSorotEja = null;
+        if (document.getElementById('screen-mengeja')?.classList.contains('active')) {
+          putarInstruksiEja(false);
+        }
+      }, 280);
     }
 
     const ILUSTRASI_BENDA_TUNGGAL = {
@@ -5251,10 +5805,13 @@
 
       if (el && el.id === 'gameEmoji') {
         aturFokusHeroGame('hero');
+      } else if (el && el.id === 'ejaEmoji') {
+        animasikanHeroEja();
       }
     }
 
     function tampilkanKataEja() {
+      sukuSudahDisentuhEja = new Set();
       const item = daftarKataEja[idxEja];
       renderVisualBenda(document.getElementById('ejaEmoji'), item);
 
@@ -5264,24 +5821,47 @@
         const box = document.createElement('div');
         box.className = 'suku-box suku-' + (idx % 3);
         box.innerText = sk;
-        box.onclick = () => bicara(lafalSukuKataTts(sk) + '.');
+        box.onclick = () => {
+          batalkanTimerEja();
+          document.querySelectorAll('#ejaSukuWrap .suku-box').forEach(el => el.classList.remove('sorot-eja-aktif'));
+          box.classList.add('sorot-eja-aktif');
+          sukuSudahDisentuhEja.add(idx);
+
+          const indeksSaatIni = idxEja;
+          bicara(lafalSukuKataTts(sk) + '.', () => {
+            box.classList.remove('sorot-eja-aktif');
+            if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+            if (idxEja !== indeksSaatIni) return;
+
+            // Jika seluruh kotak suku kata sudah disentuh anak -> otomatis gabungkan kata & lanjut
+            if (sukuSudahDisentuhEja.size >= item.suku.length) {
+              const t = setTimeout(() => {
+                if (!document.getElementById('screen-mengeja')?.classList.contains('active')) return;
+                if (idxEja !== indeksSaatIni) return;
+                bacaKataUtuh(true);
+              }, 350);
+              timerLangkahEja.push(t);
+            } else {
+              mulaiEstafetKotakEja();
+            }
+          });
+        };
         wrap.appendChild(box);
       });
     }
 
-    function bacaKataUtuh() {
+    function bacaKataUtuh(lanjutOtomatis) {
+      batalkanTimerEja();
       const item = daftarKataEja[idxEja];
-      const ejaan = item.suku.length > 1
-        ? (item.suku.map(lafalSukuKataTts).join('... ') + '... ' + item.kata)
-        : item.kata;
-      bicara(ejaan);
       catatKeServer('Mengeja Kata', item.kata, 'Mendengar Ejaan');
+      jalankanEjaanBeranimasi(item, Boolean(lanjutOtomatis));
     }
 
-    function gantiKataEja(arah) {
+    function gantiKataEja(arah, dariLanjutOtomatis) {
+      batalkanTimerEja();
       idxEja = (idxEja + arah + daftarKataEja.length) % daftarKataEja.length;
       tampilkanKataEja();
-      bacaKataUtuh();
+      putarInstruksiKataBaruEja(daftarKataEja[idxEja], dariLanjutOtomatis ? 1 : arah);
     }
 
     // ================= MODUL 3: SUSUN KATA + MIKROFON LANGSUNG =================
@@ -5638,6 +6218,7 @@
         hentikanTimerDiamSusunKata();
         hentikanSorotanSusunKata();
         mainkanSfx('benar');
+        beriRewardBintangMungil('susun-' + soal.kata, 1);
         const pujianSusun = buatPujianPersonal('susun', soal.kata);
         fb.style.color = '#2E7D32';
         fb.innerText = pujianSusun.teks;
@@ -5737,6 +6318,7 @@
         }
         if (cocok) {
           mainkanSfx('benar');
+          beriRewardBintangMungil('ucap-' + targetKata, 1);
           btnMic.style.background = '';
           btnMic.classList.remove('siap-tekan', 'sedang-rekam');
           btnMic.innerText = '🎤';
@@ -5795,6 +6377,7 @@
     function konfirmasiUcapMandiri() {
       mainkanSfx('benar');
       const targetKata = soalGame[idxGame].kata;
+      beriRewardBintangMungil('ucap-' + targetKata, 1);
       const hasilEl = document.getElementById('voiceHasilGame');
       const pujian = buatPujianPersonal('ucap', targetKata);
       hasilEl.style.color = '#2E7D32';
