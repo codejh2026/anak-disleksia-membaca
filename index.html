@@ -3683,32 +3683,11 @@
         return;
       }
 
-      const urlMp3 = GITHUB_AUDIO_BASE_URL + 'wanita/' + kunciFile + '.mp3';
+      const folderGender = (gender === 'pria') ? 'pria' : 'wanita';
+      const urlMp3 = GITHUB_AUDIO_BASE_URL + folderGender + '/' + kunciFile + '.mp3';
+
       if (daftarAudioGithubTidakAda.has(urlMp3)) {
         onTidakTersedia();
-        return;
-      }
-
-      if (gender === 'pria') {
-        fetch(urlMp3)
-          .then(r => {
-            if (!r.ok) throw new Error('404');
-            return r.blob();
-          })
-          .then(blob => new Promise((res, rej) => {
-            const reader = new FileReader();
-            reader.onloadend = () => res(reader.result);
-            reader.onerror = rej;
-            reader.readAsDataURL(blob);
-          }))
-          .then(dataUri => {
-            if (tiketIni !== idAntreanBicara) return;
-            putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, onTidakTersedia);
-          })
-          .catch(() => {
-            daftarAudioGithubTidakAda.add(urlMp3);
-            onTidakTersedia();
-          });
         return;
       }
 
