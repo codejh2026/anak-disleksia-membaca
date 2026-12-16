@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -4099,9 +4099,19 @@
     }
 
     let audioCtxSfx = null;
+    let sudahAdaGesturPengguna = false;
 
-    function mainkanSfx(jenis) {
-      if (!audioAktif) return false;
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        sudahAdaGesturPengguna = true;
+        if (audioCtxSfx && audioCtxSfx.state === 'suspended') {
+          audioCtxSfx.resume().catch(() => {});
+        }
+      }, { passive: true, capture: true });
+    });
+
+    async function mainkanSfx(jenis) {
+      if (!audioAktif || !sudahAdaGesturPengguna) return false;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return false;
 
@@ -4110,7 +4120,10 @@
           audioCtxSfx = new AudioCtx();
         }
         if (audioCtxSfx.state === 'suspended') {
-          audioCtxSfx.resume().catch(() => {});
+          await audioCtxSfx.resume();
+        }
+        if (audioCtxSfx.state !== 'running') {
+          return false;
         }
 
         const now = audioCtxSfx.currentTime;
@@ -4118,60 +4131,26 @@
           buka: [
             { f: 523.25, t: 0.00, d: 0.16, tipe: 'triangle', vol: 0.16 }, // C5
             { f: 659.25, t: 0.11, d: 0.16, tipe: 'triangle', vol: 0.16 }, // E5
-            { f: 783.99, t: 0.22, d: 0.18, tipe: 'triangle', vol: 0.17 }, // G5
-            { f: 1046.50, t: 0.34, d: 0.32, tipe: 'sine', vol: 0.18 }     // C6
-          ],
-          benar: [
-            { f: 587.33, t: 0.00, d: 0.13, tipe: 'triangle', vol: 0.18 }, // D5
-            { f: 783.99, t: 0.10, d: 0.15, tipe: 'triangle', vol: 0.19 }, // G5
-            { f: 1046.50, t: 0.21, d: 0.34, tipe: 'sine', vol: 0.20 }     // C6
-          ],
-          salah: [
-            { f: 329.63, t: 0.00, d: 0.18, tipe: 'triangle', vol: 0.15 }, // E4 (lembut)
-            { f: 261.63, t: 0.16, d: 0.28, tipe: 'triangle', vol: 0.16 }  // C4 (lembut)
           ],
           klik: [
-            { f: 620.00, t: 0.00, d: 0.045, tipe: 'sine', vol: 0.12 },    // Pop lembut
-            { f: 840.00, t: 0.025, d: 0.055, tipe: 'sine', vol: 0.10 }
+            { f: 587.33, t: 0.00, d: 0.08, tipe: 'sine', vol: 0.12 }
           ],
-          pilih: [
-            { f: 783.99, t: 0.00, d: 0.06, tipe: 'triangle', vol: 0.15 }, // G5 (xilofon)
-            { f: 1174.66, t: 0.04, d: 0.09, tipe: 'sine', vol: 0.14 }    // D6
+          benar: [
+            { f: 523.25, t: 0.00, d: 0.12, tipe: 'triangle', vol: 0.16 },
+            { f: 659.25, t: 0.09, d: 0.12, tipe: 'triangle', vol: 0.16 },
+            { f: 783.99, t: 0.18, d: 0.18, tipe: 'triangle', vol: 0.18 }
           ],
-          maju: [
-            { f: 659.25, t: 0.00, d: 0.065, tipe: 'triangle', vol: 0.15 }, // E5
-            { f: 783.99, t: 0.05, d: 0.070, tipe: 'triangle', vol: 0.16 }, // G5
-            { f: 1046.50, t: 0.10, d: 0.11, tipe: 'sine', vol: 0.17 }     // C6 (naik cerah)
-          ],
-          mundur: [
-            { f: 783.99, t: 0.00, d: 0.070, tipe: 'triangle', vol: 0.14 }, // G5
-            { f: 659.25, t: 0.055, d: 0.075, tipe: 'triangle', vol: 0.14 },// E5
-            { f: 523.25, t: 0.11, d: 0.12, tipe: 'sine', vol: 0.15 }      // C5 (turun lembut)
-          ],
-          ulangi: [
-            { f: 880.00, t: 0.00, d: 0.065, tipe: 'triangle', vol: 0.14 }, // A5
-            { f: 698.46, t: 0.055, d: 0.070, tipe: 'triangle', vol: 0.14 },// F5
-            { f: 880.00, t: 0.11, d: 0.10, tipe: 'sine', vol: 0.15 }      // A5 (memutar)
-          ],
-          sorot1: [
-            { f: 523.25, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // C5 (Do lembut)
-            { f: 659.25, t: 0.06, d: 0.12, tipe: 'sine', vol: 0.10 }  // E5
-          ],
-          sorot2: [
-            { f: 659.25, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // E5 (Mi lembut)
-            { f: 783.99, t: 0.06, d: 0.12, tipe: 'sine', vol: 0.10 }  // G5
-          ],
-          sorot3: [
-            { f: 783.99, t: 0.00, d: 0.09, tipe: 'sine', vol: 0.11 }, // G5 (Sol lembut)
-            { f: 1046.50, t: 0.06, d: 0.14, tipe: 'sine', vol: 0.10 } // C6
+          salah: [
+            { f: 329.63, t: 0.00, d: 0.14, tipe: 'sine', vol: 0.12 },
+            { f: 261.63, t: 0.12, d: 0.18, tipe: 'sine', vol: 0.12 }
           ]
         };
 
-        const daftarNada = resepNada[jenis] || resepNada.benar;
-        daftarNada.forEach(nada => {
+        const daftarNada = resepNada[jenis] || resepNada.klik;
+        daftarNada.forEach((nada) => {
           const osc = audioCtxSfx.createOscillator();
           const gain = audioCtxSfx.createGain();
-          osc.type = nada.tipe;
+          osc.type = nada.tipe || 'sine';
           osc.frequency.setValueAtTime(nada.f, now + nada.t);
 
           gain.gain.setValueAtTime(0.0001, now + nada.t);
