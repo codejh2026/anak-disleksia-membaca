@@ -2265,6 +2265,9 @@
       box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.22);
     }
   </style>
+  <link rel="icon" type="image/png" href="https://codejh2026.github.io/anak-disleksia-membaca/Logo_UPY.png">
+  <link rel="apple-touch-icon" href="https://codejh2026.github.io/anak-disleksia-membaca/Logo_UPY.png">
+</head>
 </head>
 <body>
 
@@ -3683,32 +3686,11 @@
         return;
       }
 
-      const urlMp3 = GITHUB_AUDIO_BASE_URL + 'wanita/' + kunciFile + '.mp3';
+      const folderGender = (gender === 'pria') ? 'pria' : 'wanita';
+      const urlMp3 = GITHUB_AUDIO_BASE_URL + folderGender + '/' + kunciFile + '.mp3';
+
       if (daftarAudioGithubTidakAda.has(urlMp3)) {
         onTidakTersedia();
-        return;
-      }
-
-      if (gender === 'pria') {
-        fetch(urlMp3)
-          .then(r => {
-            if (!r.ok) throw new Error('404');
-            return r.blob();
-          })
-          .then(blob => new Promise((res, rej) => {
-            const reader = new FileReader();
-            reader.onloadend = () => res(reader.result);
-            reader.onerror = rej;
-            reader.readAsDataURL(blob);
-          }))
-          .then(dataUri => {
-            if (tiketIni !== idAntreanBicara) return;
-            putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, onTidakTersedia);
-          })
-          .catch(() => {
-            daftarAudioGithubTidakAda.add(urlMp3);
-            onTidakTersedia();
-          });
         return;
       }
 
@@ -4084,8 +4066,13 @@
       });
       };
 
+      const fallbackTanpaPitch = () => {
+        if (tiketIni !== idAntreanBicara || sudahSelesai) return;
+        bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+      };
+
       if (isModeCloud) {
-        cobaPutarAudioGithub(teks, genderSaatIni, tiketIni, selesaikan, lanjutKeHybridCloudAtauLokal);
+        cobaPutarAudioGithub(teksTegas, genderSaatIni, tiketIni, selesaikan, fallbackTanpaPitch);
       } else {
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
       }
