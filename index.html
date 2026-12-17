@@ -4179,21 +4179,21 @@
 
           const source = audioCtxSfx.createBufferSource();
           source.buffer = audioBuffer;
-          // Turunkan nada -460 cents (~4,6 semitone) menjadi suara bariton pria dewasa
-          source.detune.value = -460;
-          // Kompensasi sedikit kecepatan agar ritme bicara tetap nyaman & tidak terasa lambat
-          source.playbackRate.value = 1.12;
+          // Turunkan nada secukupnya (-240 cents / ~2,4 semitone) agar terdengar natural & tidak seperti robot
+          source.detune.value = -240;
+          // Kecepatan hampir normal agar artikulasi suku kata tetap jelas
+          source.playbackRate.value = 1.04;
 
-          // Tambahkan filter kehangatan vokal pria (low-shelf boost + peredam desis tinggi)
+          // Filter ringan untuk kehangatan vokal tanpa membuat suara mendem di speaker HP
           const lowShelf = audioCtxSfx.createBiquadFilter();
           lowShelf.type = 'lowshelf';
-          lowShelf.frequency.value = 240;
-          lowShelf.gain.value = 5.5;
+          lowShelf.frequency.value = 200;
+          lowShelf.gain.value = 2.0;
 
           const highShelf = audioCtxSfx.createBiquadFilter();
           highShelf.type = 'highshelf';
-          highShelf.frequency.value = 3400;
-          highShelf.gain.value = -4.0;
+          highShelf.frequency.value = 3800;
+          highShelf.gain.value = -1.5;
 
           source.connect(lowShelf);
           lowShelf.connect(highShelf);
