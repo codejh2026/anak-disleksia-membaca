@@ -2311,13 +2311,16 @@
       }
 
       #screen-tracing .tracing-box {
-        padding: 6px;
+        padding: 4px;
         margin: 0 auto 6px;
+        width: min(100%, 300px);
       }
 
       #screen-tracing #kanvasHuruf {
-        width: min(230px, 31vh);
-        height: min(230px, 31vh);
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        display: block;
       }
 
       #screen-tracing .feedback-text {
@@ -2354,68 +2357,88 @@
 
       /* 1. Optimasi Bedakan Huruf Mirip (#screen-huruf-mirip) di HP Android Portrait */
       #screen-huruf-mirip.active {
-        padding-bottom: max(18px, env(safe-area-inset-bottom, 18px));
+        padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
       }
 
       #screen-huruf-mirip .header-aksi-judul {
-        margin: 2px 0;
+        margin: 0 0 2px;
       }
 
       #screen-huruf-mirip .header-aksi-judul h1 {
-        font-size: 21px;
+        font-size: 19px;
       }
 
       #screen-huruf-mirip > p.sub {
-        margin: 2px 0 6px;
-        font-size: 12px;
+        display: none;
       }
 
       #screen-huruf-mirip .pasangan-tabs {
-        padding: 0 2px 6px;
-        margin-bottom: 4px;
+        padding: 0 2px 4px;
+        margin-bottom: 2px;
       }
 
       #screen-huruf-mirip .pasangan-tabs .btn-filter {
-        min-height: 30px;
-        padding: 4px 10px;
-        font-size: 12.5px;
+        min-height: 28px;
+        padding: 3px 9px;
+        font-size: 12px;
       }
 
       #screen-huruf-mirip .kartu-banding-wrap {
-        gap: 8px;
-        margin-bottom: 8px;
+        gap: 6px;
+        margin-bottom: 6px;
       }
 
       #screen-huruf-mirip .kartu-huruf-mirip {
-        padding: 8px 6px;
-        border-radius: 16px;
+        padding: 6px 5px;
+        border-radius: 14px;
       }
 
       #screen-huruf-mirip .huruf-besar-banding {
-        font-size: 46px;
+        font-size: 40px;
         line-height: 1;
-        margin-bottom: 3px;
+        margin-bottom: 2px;
       }
 
       #screen-huruf-mirip .jangkar-visual {
-        font-size: 10.5px;
-        line-height: 1.2;
-        padding: 4px 5px;
+        font-size: 10px;
+        line-height: 1.15;
+        padding: 3px 4px;
         -webkit-line-clamp: 3;
       }
 
       #screen-huruf-mirip .kuis-mirip-box {
-        padding: 8px 10px;
-        margin-bottom: 8px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+      }
+
+      #screen-huruf-mirip .kuis-mirip-box .btn-icon,
+      #screen-huruf-mirip .kuis-mirip-box button {
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      #screen-huruf-mirip .kuis-mirip-box .opsi-huruf,
+      #screen-huruf-mirip .kuis-mirip-box .pilihan-huruf-mirip button {
+        min-height: 68px;
+        font-size: 38px;
+        padding: 6px;
       }
 
       #screen-huruf-mirip .simbol-grid-3 {
         gap: 6px;
-        padding-bottom: 8px;
+        padding-bottom: 6px;
       }
 
       #screen-huruf-mirip .simbol-grid-3 .btn-simbol {
-        padding: 6px 4px;
+        padding: 5px 4px;
+      }
+
+      #screen-huruf-mirip .simbol-grid-3 .simbol-ikon {
+        font-size: 20px;
+      }
+
+      #screen-huruf-mirip .simbol-grid-3 .simbol-teks {
+        font-size: 12px;
       }
 
       /* 2. Optimasi Susun Kata (#screen-game) di HP Android Portrait */
