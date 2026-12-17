@@ -346,19 +346,19 @@
 
     .alfabet-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
       width: 100%;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     .huruf-item {
       background: var(--kartu);
-      border: 3px solid #D5CCB3;
-      border-radius: 16px;
-      padding: 16px 0;
+      border: 2.5px solid #D5CCB3;
+      border-radius: 14px;
+      padding: 11px 0;
       font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
-      font-size: 24px;
+      font-size: 20px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -6729,16 +6729,25 @@
         }
       };
 
+      function bukaLatihanMandiriTanpaError() {
+        const mandiriBox = document.getElementById('fallbackMandiriBox');
+        hasilEl.innerText = '';
+        mandiriBox.style.display = 'block';
+        const tombolContoh = mandiriBox.querySelector('button');
+        if (tombolContoh) {
+          tombolContoh.classList.add('siap-tekan');
+          setTimeout(() => tombolContoh.classList.remove('siap-tekan'), 2600);
+        }
+      }
+
       directRec.onerror = function(event) {
         resetTombolMic();
         if (event.error === 'aborted') return;
-        hasilEl.style.color = '#D84315';
-        hasilEl.innerText = (event.error === 'not-allowed')
-          ? '⚠️ Izin mikrofon belum diizinkan di browser.'
-          : '🌱 Suara belum jelas terdengar. Coba lagi yuk!';
-        if (event.error === 'not-allowed') {
-          document.getElementById('fallbackMandiriBox').style.display = 'block';
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          bukaLatihanMandiriTanpaError();
         } else {
+          hasilEl.style.color = '#D84315';
+          hasilEl.innerText = '🌱 Suara belum jelas terdengar. Coba lagi yuk!';
           bicara('Coba lagi yuk');
           setTimeout(() => {
             if (!document.getElementById('screen-game')?.classList.contains('active')) return;
@@ -6756,6 +6765,7 @@
         directRec.start();
       } catch (e) {
         resetTombolMic();
+        bukaLatihanMandiriTanpaError();
       }
     }
 
