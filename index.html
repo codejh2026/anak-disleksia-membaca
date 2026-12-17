@@ -2277,6 +2277,221 @@
     }
 
     /* ================= PENYEMPURNAAN FINAL INSPEKSI PORTRAIT & LANDSCAPE ================= */
+    @media (orientation: portrait) and (max-width: 600px) {
+      #screen-tracing.active {
+        padding-bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      }
+
+      #screen-tracing .pita-huruf-wrap {
+        margin-bottom: 4px;
+        padding: 2px 0;
+      }
+
+      #screen-tracing .header-aksi-judul {
+        margin: 2px 0;
+      }
+
+      #screen-tracing .header-aksi-judul h1 {
+        font-size: 21px;
+      }
+
+      #screen-tracing > p.sub {
+        margin: 2px 0 6px;
+        font-size: 12.5px;
+      }
+
+      #screen-tracing .mode-huruf-wrap {
+        margin-bottom: 6px;
+        gap: 6px;
+      }
+
+      #screen-tracing .btn-mode {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      #screen-tracing .tracing-box {
+        padding: 6px;
+        margin: 0 auto 6px;
+      }
+
+      #screen-tracing #kanvasHuruf {
+        width: min(230px, 31vh);
+        height: min(230px, 31vh);
+      }
+
+      #screen-tracing .feedback-text {
+        min-height: 16px;
+        margin: 2px 0 4px;
+        font-size: 13px;
+      }
+
+      #screen-tracing .simbol-grid-2 {
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      #screen-tracing .simbol-grid-2 .btn-simbol {
+        padding: 8px 6px;
+      }
+
+      #screen-tracing .simbol-grid-2 .simbol-ikon {
+        font-size: 22px;
+      }
+
+      #screen-tracing .simbol-grid-2 .simbol-teks {
+        font-size: 13px;
+      }
+
+      #screen-tracing .simbol-grid-3 {
+        gap: 6px;
+        padding-bottom: 8px;
+      }
+
+      #screen-tracing .simbol-grid-3 .btn-simbol {
+        padding: 6px 4px;
+      }
+
+      /* 1. Optimasi Bedakan Huruf Mirip (#screen-huruf-mirip) di HP Android Portrait */
+      #screen-huruf-mirip.active {
+        padding-bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      }
+
+      #screen-huruf-mirip .header-aksi-judul {
+        margin: 2px 0;
+      }
+
+      #screen-huruf-mirip .header-aksi-judul h1 {
+        font-size: 21px;
+      }
+
+      #screen-huruf-mirip > p.sub {
+        margin: 2px 0 6px;
+        font-size: 12px;
+      }
+
+      #screen-huruf-mirip .pasangan-tabs {
+        padding: 0 2px 6px;
+        margin-bottom: 4px;
+      }
+
+      #screen-huruf-mirip .pasangan-tabs .btn-filter {
+        min-height: 30px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+      }
+
+      #screen-huruf-mirip .kartu-banding-wrap {
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      #screen-huruf-mirip .kartu-huruf-mirip {
+        padding: 8px 6px;
+        border-radius: 16px;
+      }
+
+      #screen-huruf-mirip .huruf-besar-banding {
+        font-size: 46px;
+        line-height: 1;
+        margin-bottom: 3px;
+      }
+
+      #screen-huruf-mirip .jangkar-visual {
+        font-size: 10.5px;
+        line-height: 1.2;
+        padding: 4px 5px;
+        -webkit-line-clamp: 3;
+      }
+
+      #screen-huruf-mirip .kuis-mirip-box {
+        padding: 8px 10px;
+        margin-bottom: 8px;
+      }
+
+      #screen-huruf-mirip .simbol-grid-3 {
+        gap: 6px;
+        padding-bottom: 8px;
+      }
+
+      #screen-huruf-mirip .simbol-grid-3 .btn-simbol {
+        padding: 6px 4px;
+      }
+
+      /* 2. Optimasi Susun Kata (#screen-game) di HP Android Portrait */
+      #screen-game.active {
+        padding-bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      }
+
+      #screen-game .header-aksi-judul {
+        margin: 2px 0;
+      }
+
+      #screen-game .header-aksi-judul h1 {
+        font-size: 21px;
+      }
+
+      #screen-game .kartu-kata {
+        padding: 10px 8px;
+        margin-bottom: 8px;
+      }
+
+      #screen-game .emoji-besar {
+        width: 120px;
+        height: 112px;
+        margin: 0 auto 6px;
+        font-size: 86px;
+      }
+
+      #screen-game .emoji-besar svg,
+      #screen-game .emoji-besar img {
+        width: 104px;
+        height: 104px;
+      }
+
+      #screen-game #btnPetunjukGame {
+        padding: 6px 14px;
+        font-size: 13.5px;
+        margin-bottom: 6px;
+      }
+
+      #screen-game .slot-jawaban {
+        margin: 4px 0 8px;
+        gap: 8px;
+      }
+
+      #screen-game .slot {
+        min-width: 62px;
+        height: 44px;
+        font-size: 22px;
+      }
+
+      #screen-game .pilihan-wrap {
+        margin-top: 4px;
+        gap: 6px;
+      }
+
+      #screen-game .btn-pilihan {
+        padding: 7px 12px;
+        font-size: 18px;
+      }
+
+      #screen-game .feedback-text {
+        min-height: 16px;
+        margin: 2px 0;
+        font-size: 12.5px;
+      }
+
+      #screen-game .simbol-grid-3 {
+        gap: 6px;
+        padding-bottom: 8px;
+      }
+
+      #screen-game .simbol-grid-3 .btn-simbol {
+        padding: 6px 4px;
+      }
+    }
+
     @media (orientation: landscape) and (max-height: 540px) {
       /* 9 kolom x 3 baris agar seluruh 26 huruf A-Z muat tanpa terpotong di layar tinggi 360px */
       #screen-alfabet .alfabet-grid {
