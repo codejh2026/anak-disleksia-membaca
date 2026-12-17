@@ -63,6 +63,95 @@
       transform: scale(0.96);
     }
 
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: linear-gradient(90deg, #FFFDF7 0%, #F4F9FF 50%, #FFF8EC 100%);
+      border-bottom: 1px solid #E6DEC8;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .aksi-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .app-header .btn-icon {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .app-header .btn-header-nav {
+      background: #E8F4FD;
+      border-color: #90CAF9;
+      color: #1565C0;
+    }
+
+    .app-header .btn-header-ikon {
+      width: 36px;
+      padding: 0;
+      font-size: 15px;
+      background: #F3E8FF;
+      border-color: #CE93D8;
+      color: #6A1B9A;
+    }
+
+    .app-header .btn-header-audio {
+      background: #E6F7EE;
+      border-color: #81C784;
+      color: #1B5E20;
+    }
+
+    .sub-header-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: linear-gradient(90deg, #E3F2FD 0%, #FFF9E6 50%, #E8F5E9 100%);
+      border-bottom: 1.5px solid #E5DEC9;
+    }
+
+    .judul-header-bawah {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #2B3A4A;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .titik-ceria {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .titik-biru {
+      background: #42A5F5;
+    }
+
+    .titik-kuning {
+      background: #FFB300;
+    }
+
     /* Lencana Poin Bintang Mungil di Header & Animasi Reward */
     @keyframes lompatLencanaBintang {
       0% { transform: scale(1); }
@@ -1011,9 +1100,9 @@
     .kartu-banding-wrap {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .kartu-banding-wrap.tiga-kolom {
@@ -1022,12 +1111,13 @@
     }
 
     .kartu-huruf-mirip {
+      position: relative;
       background: var(--kartu);
-      border: 3px solid #D5CCB3;
-      border-radius: 22px;
-      padding: 14px 8px;
+      border: 2.5px solid #D5CCB3;
+      border-radius: 18px;
+      padding: 10px 8px;
       cursor: pointer;
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
     }
 
     .kartu-huruf-mirip:active {
@@ -1051,28 +1141,40 @@
 
     .huruf-besar-banding {
       font-family: 'Andika', 'Verdana', 'Arial', sans-serif;
-      font-size: 74px;
+      font-size: 56px;
       font-weight: bold;
-      line-height: 1.1;
-      margin-bottom: 4px;
+      line-height: 1.05;
+      margin-bottom: 2px;
     }
 
     .kartu-banding-wrap.tiga-kolom .huruf-besar-banding {
-      font-size: 62px;
+      font-size: 48px;
     }
 
     .jangkar-visual {
-      font-size: 13px;
-      font-weight: bold;
-      padding: 6px 8px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.88);
-      line-height: 1.38;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .kartu-huruf-mirip:active .jangkar-visual,
+    .kartu-huruf-mirip:focus-visible .jangkar-visual {
+      -webkit-line-clamp: unset;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
 
     .kartu-banding-wrap.tiga-kolom .jangkar-visual {
-      font-size: 11.5px;
-      padding: 5px 6px;
+      font-size: 10.5px;
+      padding: 4px 6px;
     }
 
     .kuis-mirip-box {
@@ -1848,8 +1950,8 @@
           "tabs tabs"
           "kartu kuis"
           "aksi aksi";
-        column-gap: 14px;
-        row-gap: 6px;
+        column-gap: 10px;
+        row-gap: 4px;
         align-items: stretch;
       }
 
@@ -1857,33 +1959,38 @@
       #screen-huruf-mirip > p.sub { display: none; }
       #screen-huruf-mirip .pasangan-tabs {
         grid-area: tabs;
-        padding: 2px 2px 6px;
-        margin-bottom: 2px;
+        padding: 0 2px 4px;
+        margin-bottom: 0;
       }
       #screen-huruf-mirip .pasangan-tabs .btn-filter {
-        min-height: 34px;
-        padding: 5px 12px;
-        font-size: 13px;
+        min-height: 28px;
+        padding: 3px 9px;
+        font-size: 12px;
       }
       #screen-huruf-mirip .kartu-banding-wrap {
         grid-area: kartu;
+        gap: 6px;
         margin-bottom: 0;
         align-self: center;
       }
+      #screen-huruf-mirip .kartu-huruf-mirip {
+        padding: 7px 6px;
+        border-radius: 14px;
+      }
       #screen-huruf-mirip .huruf-besar-banding {
-        font-size: 56px;
+        font-size: 42px;
+        line-height: 1;
+        margin-bottom: 2px;
       }
       #screen-huruf-mirip .jangkar-visual {
-        font-size: 11.5px;
-        padding: 4px 6px;
+        font-size: 10.5px;
+        padding: 3px 5px;
+        line-height: 1.2;
       }
       #screen-huruf-mirip .kuis-mirip-box {
         grid-area: kuis;
         margin-bottom: 0;
-        padding: 10px 12px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        padding: 7px 9px;
       }
       #screen-huruf-mirip .btn-opsi-mirip {
         font-size: 42px;
@@ -2271,17 +2378,21 @@
 </head>
 <body>
 
-  <header>
-    <button class="btn-icon" id="btnBack" onclick="keHalaman('screen-home')" style="visibility: hidden;">⬅ Menu</button>
-    <span style="font-weight: bold; font-size: 15px;">Sahabat Pintar Membaca</span>
-    <div style="display: flex; gap: 6px; align-items: center;">
+  <header class="app-header">
+    <button type="button" class="btn-icon btn-header-nav" id="btnBack" onclick="keHalaman('screen-home')" style="visibility: hidden;">← Menu</button>
+    <div class="aksi-header">
       <div class="badge-bintang-header" id="badgeBintangHeader" onclick="sentuhLencanaBintang()" title="Koleksi Bintangmu" aria-live="polite">
         <span class="ikon-bintang-header">⭐</span><span id="jumlahBintangAnak">0</span>
       </div>
-      <button class="btn-icon" id="btnPanduan" onclick="bukaModalPanduan()" aria-label="Panduan Pendamping">ℹ️</button>
-      <button class="btn-icon" id="btnAudio" onclick="toggleAudio()">🔊 ON</button>
+      <button type="button" class="btn-icon btn-header-ikon" id="btnPanduan" onclick="bukaModalPanduan()" aria-label="Panduan Pendamping">ⓘ</button>
+      <button type="button" class="btn-icon btn-header-audio" id="btnAudio" onclick="toggleAudio()" aria-label="Toggle suara" title="Suara aktif / nonaktif">🔊</button>
     </div>
   </header>
+  <div class="sub-header-brand" aria-label="Nama Aplikasi">
+    <span class="titik-ceria titik-biru" aria-hidden="true"></span>
+    <span class="judul-header-bawah">Sahabat Pintar Membaca</span>
+    <span class="titik-ceria titik-kuning" aria-hidden="true"></span>
+  </div>
 
   <!-- 1. HALAMAN UTAMA -->
   <div id="screen-home" class="screen active">
@@ -3716,6 +3827,11 @@
         return 'tes_suara';
       }
 
+      // 4. Sapaan selamat datang awal aplikasi
+      if (bersih.includes('selamat datang')) {
+        return 'sapaan_awal';
+      }
+
       return null;
     }
 
@@ -3979,13 +4095,18 @@
             ucapan.lang = 'id-ID';
           }
           ucapan.volume = 1.0;
-          const rateDasar = cfg.rate ? Math.max(0.90, cfg.rate + 0.05) : 0.94;
-          ucapan.rate = Math.min(1.02, rateDasar);
+          const rateDasar = cfg.rate ? Math.max(0.88, cfg.rate + 0.03) : 0.92;
+          ucapan.rate = Math.min(1.0, rateDasar);
 
           if (modeSuaraPilihan === 'pria') {
             const namaVoice = (voiceId && voiceId.name ? voiceId.name : '').toLowerCase();
             const sudahVoicePria = namaVoice.includes('ardi') || namaVoice.includes('male') || namaVoice.includes('pria');
-            ucapan.pitch = sudahVoicePria ? 0.96 : 0.68;
+            if (sudahVoicePria) {
+              ucapan.pitch = 0.94;
+            } else {
+              ucapan.pitch = 0.55;
+              ucapan.rate = Math.min(0.88, ucapan.rate);
+            }
           } else {
             ucapan.pitch = cfg.pitch || 1.07;
           }
@@ -4071,7 +4192,7 @@
       const lanjutKeHybridCloudAtauLokal = () => {
         if (tiketIni !== idAntreanBicara || sudahSelesai) return;
 
-        const bisaCloud = isModeCloud && navigator.onLine && teksRingkasCloud.length <= 190;
+        const bisaCloud = isModeCloud && navigator.onLine && teksRingkasCloud.length <= 320;
         if (!bisaCloud) {
           bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
           return;
@@ -4081,7 +4202,7 @@
         if (tiketIni !== idAntreanBicara || sudahSelesai) return;
         sudahFallbackLokal = true;
         bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
-      }, 3800);
+      }, 5000);
 
       ambilDataAudioCloud(teksRingkasCloud, genderSaatIni).then(dataUri => {
         clearTimeout(timerBatasTungguCloud);
@@ -4136,7 +4257,7 @@
 
     function toggleAudio() {
       audioAktif = !audioAktif;
-      document.getElementById('btnAudio').innerText = audioAktif ? '🔊 ON' : '🔇 OFF';
+      document.getElementById('btnAudio').innerText = audioAktif ? '🔊' : '🔇';
       if (!audioAktif) {
         hentikanAudioCloudAktif();
         if ('speechSynthesis' in window) {
