@@ -4066,8 +4066,9 @@
     }
 
     function bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg) {
+      const adaSpeechSynthesis = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined');
       const adaAppInventor = (typeof window.AppInventor !== 'undefined' && window.AppInventor && typeof window.AppInventor.setWebViewString === 'function');
-      if (adaAppInventor) {
+      if (adaAppInventor && !(modeSuaraPilihan === 'pria' && adaSpeechSynthesis)) {
         try {
           window.AppInventor.setWebViewString('TTS:' + teksTegas);
         } catch (e) {}
@@ -4214,15 +4215,22 @@
         }
 
         if (genderSaatIni === 'pria') {
-          const voicePriaAsli = (window.speechSynthesis && window.speechSynthesis.getVoices() || [])
-            .find(v => /^id/i.test(v.lang) && /ardi|male|pria|laki/i.test(v.name || ''));
-          if (voicePriaAsli) {
-            bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
-            return;
-          }
-
+          // Prioritaskan audio cloud pria yang sudah didapat agar tidak terlempar ke suara perangkat
           putarAudioDenganPitchPria(dataUri, tiketIni, selesaikan, () => {
-            bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+            const audioCadangan = new Audio(dataUri);
+            pemutarAudioCloud = audioCadangan;
+            audioCadangan.onended = () => {
+              if (pemutarAudioCloud === audioCadangan) pemutarAudioCloud = null;
+              selesaikan();
+            };
+            audioCadangan.onerror = () => {
+              if (pemutarAudioCloud === audioCadangan) pemutarAudioCloud = null;
+              bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+            };
+            audioCadangan.play().catch(() => {
+              if (pemutarAudioCloud === audioCadangan) pemutarAudioCloud = null;
+              bicaraPerangkatLokal(teksTegas, tiketIni, selesaikan, cfg);
+            });
           });
           return;
         }
